@@ -63,7 +63,7 @@ button, input, select { font-family: inherit; }
   padding-bottom: calc(82px + var(--safe-bottom));
   min-height: 100vh;
 }
-.app-shell.in-quiz { padding-bottom: calc(88px + var(--safe-bottom)); }
+.app-shell.in-quiz { padding-bottom: calc(132px + var(--safe-bottom)); }
 
 /* Header */
 .topbar {
@@ -262,6 +262,19 @@ button, input, select { font-family: inherit; }
 .opt-btn.wrong { border-color: var(--red); background: var(--red-bg); }
 .opt-btn.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
 
+
+.opt-content { flex: 1; min-width: 0; }
+.opt-tag {
+  font-size: 12px; font-weight: 900; white-space: nowrap;
+  flex-shrink: 0; margin-left: 6px; align-self: center;
+}
+.opt-tag.ok { color: var(--green); }
+.opt-tag.err { color: #f87171; }
+body.light .opt-tag.ok { color: #047857; }
+body.light .opt-tag.err { color: #dc2626; }
+.fb-main { font-size: 14px; font-weight: 800; line-height: 1.5; }
+.fb-sub { font-size: 12.5px; font-weight: 700; margin-top: 6px; opacity: 0.92; display: flex; align-items: center; gap: 5px; }
+
 .feedback-box {
   margin-top: 14px; padding: 12px 14px; border-radius: 12px;
   font-size: 13.5px; line-height: 1.55; font-weight: 700;
@@ -279,8 +292,17 @@ body.light .feedback-box.err { color: #b91c1c; }
 }
 .quiz-footer-inner {
   max-width: 680px; margin: 0 auto;
-  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+  display: flex; flex-direction: column; gap: 8px;
 }
+.quiz-footer-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.nav-action.submit-outline {
+  width: 100%; background: rgba(16, 185, 129, 0.12);
+  color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45);
+  padding: 10px 8px; font-size: 13.5px;
+}
+body.light .nav-action.submit-outline { color: #047857; }
 .nav-action {
   padding: 11px 8px; border-radius: 11px; font-size: 14px; font-weight: 800;
   border: 1px solid var(--border); background: var(--bg-item); color: var(--text);
@@ -627,9 +649,11 @@ body.light .feedback-box.err { color: #b91c1c; }
 <!-- Quiz Bottom Bar -->
 <div class="quiz-footer hidden" id="quizFooter">
   <div class="quiz-footer-inner">
-    <button class="nav-action" id="prevBtn" onclick="moveQ(-1)">← 上一題</button>
-    <button class="nav-action submit" onclick="submitQuiz()">交卷結算</button>
-    <button class="nav-action primary" id="nextBtn" onclick="moveQ(1)">下一題 →</button>
+    <div class="quiz-footer-row">
+      <button class="nav-action" id="prevBtn" onclick="moveQ(-1)">← 上一題</button>
+      <button class="nav-action primary" id="nextBtn" onclick="moveQ(1)">下一題 / 跳過 →</button>
+    </div>
+    <button class="nav-action submit-outline" onclick="submitQuiz()">✓ 提前交卷並查看所有答案與成績</button>
   </div>
 </div>
 
@@ -1057,10 +1081,16 @@ function renderQuestion() {
   const letters = ['A', 'B', 'C', 'D'];
   optList.innerHTML = q.options.map((opt, i) => {
     let cls = 'opt-btn';
+    let tagHtml = '';
     if (locked) {
       if (QUIZ.immediateReveal) {
-        if (i === q.answer) cls += ' correct';
-        else if (i === chosen) cls += ' wrong';
+        if (i === q.answer) {
+          cls += ' correct';
+          tagHtml = '<span class="opt-tag ok">✓ 正解</span>';
+        } else if (i === chosen) {
+          cls += ' wrong';
+          tagHtml = '<span class="opt-tag err">✕ 誤答</span>';
+        }
       } else {
         if (i === chosen) cls += ' selected';
       }
@@ -1068,26 +1098,35 @@ function renderQuestion() {
     return `
       <button class="${cls}" ${locked ? 'disabled' : ''} onclick="selectOption(${i})">
         <span class="opt-letter">${letters[i]}</span>
-        <span>${escapeHtml(opt)}</span>
+        <span class="opt-content">${escapeHtml(opt)}</span>
+        ${tagHtml}
       </button>`;
   }).join('');
 
   const fb = document.getElementById('feedbackBox');
+  const perQ = 100 / QUIZ.items.length;
+  const extraPenalty = Number(CFG.penalty) || 0;
+  const deductVal = Math.round((perQ + extraPenalty) * 100) / 100;
+  const gainVal = Math.round(perQ * 100) / 100;
+  const ansText = `(${letters[q.answer]}) ${escapeHtml(q.options[q.answer])}`;
+
   if (locked && QUIZ.immediateReveal) {
     const isOk = chosen === q.answer;
     fb.className = 'feedback-box ' + (isOk ? 'ok' : 'err');
-    fb.textContent = isOk
-      ? `✔ 答對了！正確答案為 (${letters[q.answer]})`
-      : `✘ 答錯了（已鎖定計分並收錄至錯題本）｜正確答案為 (${letters[q.answer]})`;
+    if (isOk) {
+      fb.innerHTML = `<div class="fb-main">✓ 答對了！正確答案是 ${ansText}</div><div class="fb-sub">🔒 本題已鎖定，獲得 +${gainVal} 分</div>`;
+    } else {
+      fb.innerHTML = `<div class="fb-main">✕ 答錯了！正確答案是 ${ansText}</div><div class="fb-sub">🔒 本題已鎖定不可修改，交卷將照常扣 ${deductVal} 分</div>`;
+    }
   } else if (locked && !QUIZ.immediateReveal) {
     fb.className = 'feedback-box ok';
-    fb.textContent = `已作答選項 (${letters[chosen]})，答案已鎖定，交卷後統一揭曉成績與正解。`;
+    fb.innerHTML = `<div class="fb-main">已選擇選項 (${letters[chosen]})</div><div class="fb-sub">🔒 本題已鎖定不可修改，交卷後統一揭曉答案與成績</div>`;
   } else {
     fb.className = 'feedback-box hidden';
   }
 
   document.getElementById('prevBtn').disabled = QUIZ.idx === 0;
-  document.getElementById('nextBtn').textContent = QUIZ.idx === QUIZ.items.length - 1 ? '最後一題' : '下一題 →';
+  document.getElementById('nextBtn').textContent = QUIZ.idx === QUIZ.items.length - 1 ? '最後一題' : '下一題 / 跳過 →';
   document.getElementById('nextBtn').disabled = QUIZ.idx === QUIZ.items.length - 1;
 }
 
