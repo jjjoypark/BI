@@ -332,6 +332,60 @@ body.light .feedback-box.err { color: #b91c1c; }
 }
 .home-footer a { color: var(--amber); font-weight: 700; text-decoration: none; }
 
+
+/* Practice Picker Modal */
+.picker-modal {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 22px 22px 0 0; width: 100%; max-width: 540px;
+  max-height: 88vh; overflow-y: auto; padding: 20px 18px calc(18px + var(--safe-bottom));
+  box-shadow: 0 -10px 36px rgba(0,0,0,0.55);
+}
+@media (min-width: 600px) { .picker-modal { border-radius: 20px; padding-bottom: 20px; } }
+.picker-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+.picker-title { font-size: 18px; font-weight: 900; line-height: 1.3; }
+.picker-sub { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+.picker-close {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--bg-item); color: var(--text); border: 1px solid var(--border);
+  font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.picker-box {
+  background: var(--bg-item); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 16px;
+}
+.picker-label { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.rand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rand-btn {
+  border: none; border-radius: 12px; padding: 12px 6px;
+  font-size: 14px; font-weight: 800; color: #ffffff; cursor: pointer;
+}
+.rand-btn:active { opacity: 0.88; transform: scale(0.97); }
+.rand-btn.teal { background: #0f766e; }
+.rand-btn.orange { background: #ea580c; }
+.rand-btn.slate { background: #475569; }
+.seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.seg-btn {
+  background: var(--bg-item); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 13px 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.seg-btn:active { background: var(--bg-item-hover); transform: scale(0.98); }
+.picker-all-btn {
+  width: 100%; border: none; border-radius: 13px; padding: 14px;
+  background: #fbbf24; color: #111827; font-size: 15px; font-weight: 900;
+  cursor: pointer; margin-bottom: 10px;
+}
+.picker-all-btn:active { opacity: 0.92; transform: scale(0.99); }
+.picker-cancel-btn {
+  width: 100%; border: 1px solid var(--border); border-radius: 13px; padding: 13px;
+  background: var(--bg-item); color: var(--text); font-size: 14px; font-weight: 800;
+  cursor: pointer;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 80;
@@ -433,31 +487,28 @@ body.light .feedback-box.err { color: #b91c1c; }
       <div class="card-head">
         <div class="card-title"><span class="tag tag-amber">功能 1</span> 依科目順序練習</div>
       </div>
-      <p class="desc">支援隨時跳題與指定題號範圍；作答後即鎖定不可修改，答錯立即顯示正解且分數照扣，交卷後統一結算總分。</p>
-      <div class="range-bar">
-        <span>題號範圍：第</span>
-        <input type="number" id="rangeStart" min="1" value="1">
-        <span>題 ～ 第</span>
-        <input type="number" id="rangeEnd" min="1" value="250">
-        <span>題</span>
-        <button class="mini-btn outline" style="margin-left:auto;" onclick="resetRange()">全部</button>
+      <p class="desc">點擊任一科目可再選擇「每 50 題分段」或「20 / 50 / 80 隨機抽題」，不用一次做到底。</p>
+      <div class="rand-grid" style="margin-bottom:12px;">
+        <button class="rand-btn teal" onclick="startQuickRandom(20)">隨機抽 20 題</button>
+        <button class="rand-btn orange" onclick="startQuickRandom(50)">隨機抽 50 題</button>
+        <button class="rand-btn slate" onclick="startQuickRandom(80)">隨機抽 80 題</button>
       </div>
       <div class="item-stack">
-        <button class="list-item" onclick="startSequential('S1')">
+        <button class="list-item" onclick="openPracticePicker('S1')">
           <div>
             <div class="item-meta">第一科（114-4 ～ 115-4）</div>
             <div class="item-name">人工智慧基礎概論 →</div>
           </div>
           <div class="item-count" id="countS1">收錄 250 / 250 題</div>
         </button>
-        <button class="list-item" onclick="startSequential('S2')">
+        <button class="list-item" onclick="openPracticePicker('S2')">
           <div>
             <div class="item-meta">第二科（114-4 ～ 115-4）</div>
             <div class="item-name">生成式 AI 應用與規劃 →</div>
           </div>
           <div class="item-count" id="countS2">收錄 250 / 250 題</div>
         </button>
-        <button class="cta-amber" onclick="startSequential('ALL')">
+        <button class="cta-amber" onclick="openPracticePicker('ALL')">
           <div>
             <div class="item-meta">全部科目循序</div>
             <div class="item-name">科目 01 → 科目 02 循序總練習 →</div>
@@ -596,6 +647,31 @@ body.light .feedback-box.err { color: #b91c1c; }
     </button>
   </div>
 </nav>
+
+<!-- Practice Picker Modal -->
+<div class="modal-backdrop" id="pickerModal" style="padding:0;" onclick="if(event.target===this)closeModal('pickerModal')">
+  <div class="picker-modal">
+    <div class="picker-head">
+      <div>
+        <div class="picker-title" id="pickerTitle">第一科：人工智慧基礎概論</div>
+        <div class="picker-sub" id="pickerSub">目前共收錄 250 題，請選擇練習區間或隨機抽題</div>
+      </div>
+      <button class="picker-close" onclick="closeModal('pickerModal')">×</button>
+    </div>
+    <div class="picker-box">
+      <div class="picker-label">隨機亂數抽題</div>
+      <div class="rand-grid">
+        <button class="rand-btn teal" onclick="startPickerRandom(20)">抽 20 題</button>
+        <button class="rand-btn orange" onclick="startPickerRandom(50)">抽 50 題</button>
+        <button class="rand-btn slate" onclick="startPickerRandom(80)">抽 80 題</button>
+      </div>
+    </div>
+    <div class="picker-label">每 50 題分段練習</div>
+    <div class="seg-grid" id="pickerSegGrid"></div>
+    <button class="picker-all-btn" id="pickerAllBtn" onclick="startPickerAll()">一次練完全部 (250 題)</button>
+    <button class="picker-cancel-btn" onclick="closeModal('pickerModal')">取消返回</button>
+  </div>
+</div>
 
 <!-- Question Grid Modal -->
 <div class="modal-backdrop" id="gridModal" onclick="if(event.target===this)closeModal('gridModal')">
@@ -815,11 +891,7 @@ function renderSessionCards(subj, containerId) {
   }).join('');
 }
 
-function resetRange() {
-  document.getElementById('rangeStart').value = 1;
-  document.getElementById('rangeEnd').value = 500;
-  showToast('已重設為全範圍');
-}
+let PICKER_SUBJ = 'S1';
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -830,14 +902,69 @@ function shuffle(arr) {
   return a;
 }
 
-function startSequential(subj) {
-  let pool = subj === 'ALL' ? QUESTIONS.slice() : QUESTIONS.filter(q => q.subject === subj);
-  const s = Math.max(1, parseInt(document.getElementById('rangeStart').value, 10) || 1);
-  const e = Math.min(pool.length, parseInt(document.getElementById('rangeEnd').value, 10) || pool.length);
-  if (s > e) { showToast('起始題號不可大於結束題號'); return; }
-  pool = pool.slice(s - 1, e);
-  const title = subj === 'ALL' ? `全部循序練習 (第${s}~${e}題)` : `${subj === 'S1' ? '第一科' : '第二科'}順序練習 (第${s}~${e}題)`;
-  launchQuiz({ title, mode: 'seq', items: pool, immediateReveal: true, limitMin: 0 });
+function getPoolBySubj(subj) {
+  return subj === 'ALL' ? QUESTIONS.slice() : QUESTIONS.filter(q => q.subject === subj);
+}
+
+function getSubjLabel(subj) {
+  if (subj === 'S1') return '第一科：人工智慧基礎概論';
+  if (subj === 'S2') return '第二科：生成式 AI 應用與規劃';
+  return '全部科目循序總練習';
+}
+
+function startQuickRandom(count) {
+  const picked = shuffle(QUESTIONS).slice(0, Math.min(count, QUESTIONS.length));
+  launchQuiz({
+    title: `全題庫隨機抽題 (${picked.length} 題)`,
+    mode: 'seq', items: picked, immediateReveal: true, limitMin: 0
+  });
+}
+
+function openPracticePicker(subj) {
+  PICKER_SUBJ = subj;
+  const pool = getPoolBySubj(subj);
+  const total = pool.length;
+  document.getElementById('pickerTitle').textContent = getSubjLabel(subj);
+  document.getElementById('pickerSub').textContent = `目前共收錄 ${total} 題，請選擇練習區間或隨機抽題`;
+
+  const segBox = document.getElementById('pickerSegGrid');
+  const segs = [];
+  const step = 50;
+  for (let start = 1; start <= total; start += step) {
+    const end = Math.min(total, start + step - 1);
+    segs.push(`<button class="seg-btn" onclick="startPickerSegment(${start},${end})">${start}~${end} 題</button>`);
+  }
+  segBox.innerHTML = segs.join('');
+  document.getElementById('pickerAllBtn').textContent = `一次練完全部 (${total} 題)`;
+  document.getElementById('pickerModal').classList.add('open');
+}
+
+function startPickerRandom(count) {
+  const pool = getPoolBySubj(PICKER_SUBJ);
+  const picked = shuffle(pool).slice(0, Math.min(count, pool.length));
+  closeModal('pickerModal');
+  launchQuiz({
+    title: `${getSubjLabel(PICKER_SUBJ)}（隨機 ${picked.length} 題）`,
+    mode: 'seq', items: picked, immediateReveal: true, limitMin: 0
+  });
+}
+
+function startPickerSegment(start, end) {
+  const pool = getPoolBySubj(PICKER_SUBJ).slice(start - 1, end);
+  closeModal('pickerModal');
+  launchQuiz({
+    title: `${getSubjLabel(PICKER_SUBJ)}（第 ${start}~${end} 題）`,
+    mode: 'seq', items: pool, immediateReveal: true, limitMin: 0
+  });
+}
+
+function startPickerAll() {
+  const pool = getPoolBySubj(PICKER_SUBJ);
+  closeModal('pickerModal');
+  launchQuiz({
+    title: `${getSubjLabel(PICKER_SUBJ)}（全部 ${pool.length} 題）`,
+    mode: 'seq', items: pool, immediateReveal: true, limitMin: 0
+  });
 }
 
 function startSession(subj, sessionCode, isRandom20) {
