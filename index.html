@@ -1,7 +1,4453 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><!DOCTYPE html>
+<html lang="zh-Hant" class="dark"><!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="06100起重機測驗" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>06100 固定式起重機操作單一級與共同科目學科測驗 APP</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            darkbg: '#0b1120',
+            darkcard: '#131c31',
+            darkborder: '#1e293b',
+            brand: '#f59e0b',
+            emeraldBtn: '#10b981',
+            danger: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 確保頂部與底部固定列不遮擋內容 */
+    .safe-top-bar {
+      padding-top: calc(0.65rem + var(--sat));
+    }
+    .safe-bottom-bar {
+      padding-bottom: calc(0.5rem + var(--sab));
+    }
+    .main-content-pad {
+      padding-top: calc(4.8rem + var(--sat));
+      padding-bottom: calc(5.8rem + var(--sab));
+    }
+    .quiz-content-pad {
+      padding-top: calc(4.8rem + var(--sat));
+      padding-bottom: calc(6.5rem + var(--sab));
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* 按鈕微動畫 */
+    .tap-scale {
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+
+    /* 扣分浮動動畫 */
+    @keyframes popFade {
+      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(0) scale(1.05); }
+      80% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    }
+    .animate-deduct {
+      animation: popFade 1.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-darkbg dark:text-slate-100 font-sans antialiased selection:bg-amber-500/30">
+
+  <!-- ==================== 頂部導覽列（固定） ==================== -->
+  <header id="top-header" class="fixed top-0 left-0 right-0 z-40 safe-top-bar pb-2.5 px-3 sm:px-5 bg-white/90 dark:bg-darkbg/95 backdrop-blur-md border-b border-slate-200 dark:border-darkborder shadow-sm">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <!-- 左側標題 -->
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="switchTab('home')">
+        <div class="shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow-md shadow-amber-500/20">
+          06100
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate text-slate-900 dark:text-white leading-tight">
+            固定式起重機操作單一級
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+            116年報檢適用
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openAdminModal()" class="tap-scale px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+          <span>🔒</span>
+          <span>管理</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" aria-label="音效開關" title="音效提示開關" class="tap-scale w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder flex items-center justify-center text-base">
+          🔊
+        </button>
+
+        <button id="btn-theme" onclick="toggleTheme()" aria-label="日夜間模式切換" title="日/夜間模式切換" class="tap-scale w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder flex items-center justify-center text-base">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容容器 ==================== -->
+  <main id="app-main" class="max-w-2xl mx-auto px-3.5 sm:px-5 main-content-pad">
+    <!-- 動態渲染：首頁 / 題庫瀏覽 / 錯題收藏 / 測驗進行 / 測驗結果 -->
+  </main>
+
+  <!-- ==================== 底部三欄導覽列（固定，測驗中隱藏） ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder safe-bottom-bar pt-1.5 px-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 gap-1">
+      <button id="nav-home" onclick="switchTab('home')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-500">
+        <span class="text-xl leading-none mb-1">🏗️</span>
+        <span class="text-[11px] font-bold">測驗首頁</span>
+      </button>
+      <button id="nav-browse" onclick="switchTab('browse')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <span class="text-xl leading-none mb-1">📖</span>
+        <span class="text-[11px] font-bold">題庫瀏覽</span>
+      </button>
+      <button id="nav-review" onclick="switchTab('review')" class="tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <span class="text-xl leading-none mb-1">📝</span>
+        <span class="text-[11px] font-bold">錯題/收藏</span>
+        <span id="nav-wrong-badge" class="hidden absolute top-1 right-1/4 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 管理後台彈窗 ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-darkborder">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">題庫管理與匯入/匯出</h2>
+        </div>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- 題庫統計 -->
+        <div class="bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-700 dark:text-slate-200">目前題庫各分類收錄統計</span>
+            <span id="admin-total-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">共 80 題</span>
+          </div>
+          <div id="admin-stats-grid" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- 自動讀取提示 -->
+        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+          💡 <strong>擴充說明：</strong>本程式會自動儲存您匯入的題庫至瀏覽器離線空間（localStorage）。若部署於網頁伺服器，亦支援自動讀取同目錄下的 <code class="px-1 py-0.5 rounded bg-blue-500/20 font-mono">questions.json</code>。
+        </div>
+
+        <!-- 上傳 JSON 檔案 -->
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">1. 上傳 JSON 題庫檔案</label>
+          <input id="json-file-input" type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="block w-full text-xs text-slate-500 dark:text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer" />
+        </div>
+
+        <!-- 貼上 JSON 文字 -->
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">2. 或直接貼上 JSON 題庫內容</label>
+          <textarea id="json-paste-input" rows="4" placeholder='[{"id":"w01_99","cat":"w01","q":"題目內容...","opts":["選項1","選項2","選項3","選項4"],"ans":0,"exp":"解析內容..."}]' class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-300 dark:border-darkborder p-3 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          <button onclick="importFromTextarea()" class="tap-scale w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+            匯入貼上的 JSON 題庫
+          </button>
+        </div>
+
+        <!-- 工具按鈕 -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="downloadJsonTemplate()" class="tap-scale py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-darkborder font-bold text-xs text-slate-700 dark:text-slate-200">
+            📥 下載 JSON 題庫範本
+          </button>
+          <button onclick="confirmRestoreDefaultBank()" class="tap-scale py-2.5 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 font-bold text-xs text-red-600 dark:text-red-400">
+            🔄 恢復預設內建題庫
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 跳題選單彈窗 ==================== -->
+  <div id="jump-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 dark:border-darkborder">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">快速跳題選單</h3>
+        <button onclick="closeJumpModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-50 dark:bg-darkbg/60 border-b border-slate-200 dark:border-darkborder flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-500 inline-block"></i>答對/已作答</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-red-500 inline-block"></i>答錯</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-300 dark:bg-slate-700 inline-block"></i>未作答</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded border-2 border-amber-400 inline-block"></i>收藏</span>
+      </div>
+      <div id="jump-grid" class="p-4 overflow-y-auto grid grid-cols-5 sm:grid-cols-6 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 通用確認彈窗（取代 confirm/alert） ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">確認操作</h3>
+      <p id="confirm-msg" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button onclick="closeConfirmModal()" class="tap-scale px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">取消</button>
+        <button id="confirm-ok-btn" class="tap-scale px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 輕量提示 Toast ==================== -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-msg" class="px-4 py-2.5 rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl border border-slate-700/50 dark:border-slate-200 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 科目分類定義與公告題數設定
+    ========================================================================== */
+    const CATEGORIES = {
+      w01: { id: 'w01', code: '工作項目 01', group: '第 1 題組', name: '作業之準備與檢點', official: 267, type: 'pro' },
+      w02: { id: 'w02', code: '工作項目 02', group: '第 2 題組', name: '吊掛、操作與指揮', official: 224, type: 'pro' },
+      w03: { id: 'w03', code: '工作項目 03', group: '第 3 題組', name: '安全措施', official: 76, type: 'pro' },
+      w04: { id: 'w04', code: '工作項目 04', group: '第 4 題組', name: '安全衛生法規', official: 33, type: 'pro' },
+      c90006: { id: 'c90006', code: '共同科目 90006', group: '90006', name: '職業安全衛生', official: 100, type: 'common' },
+      c90007: { id: 'c90007', code: '共同科目 90007', group: '90007', name: '工作倫理與職業道德', official: 100, type: 'common' },
+      c90008: { id: 'c90008', code: '共同科目 90008', group: '90008', name: '環境保護', official: 100, type: 'common' },
+      c90009: { id: 'c90009', code: '共同科目 90009', group: '90009', name: '節能減碳', official: 100, type: 'common' }
+    };
+
+    const PRO_KEYS = ['w01', 'w02', 'w03', 'w04'];
+    const COMMON_KEYS = ['c90006', 'c90007', 'c90008', 'c90009'];
+    const OPT_LABELS = ['①', '②', '③', '④'];
+
+    /* ==========================================================================
+       2. 內建 80 題精選真實考題（06100 固定式起重機單一級 + 90006~90009）
+    ========================================================================== */
+    const DEFAULT_QUESTIONS = [
+      // ---------------- w01：作業之準備與檢點（16題） ----------------
+      {
+        id: 'w01_01', cat: 'w01',
+        q: '測量鋼索之直徑時，應使用下列何種量具最為準確？',
+        opts: ['游標卡尺', '捲尺', '木尺', '線規'],
+        ans: 0,
+        exp: '測量鋼索直徑應使用游標卡尺，且應測量鋼索外接圓之最大直徑。'
+      },
+      {
+        id: 'w01_02', cat: 'w01',
+        q: '固定式起重機鋼索一撚間有百分之幾以上素線截斷者，不得使用？',
+        opts: ['5%', '7%', '10%', '15%'],
+        ans: 2,
+        exp: '依起重升降機具安全規則規定，鋼索一撚間有 10% 以上素線截斷者不得使用。'
+      },
+      {
+        id: 'w01_03', cat: 'w01',
+        q: '鋼索直徑減少達公稱直徑百分之幾以上者，即不得繼續使用？',
+        opts: ['3%', '5%', '7%', '10%'],
+        ans: 2,
+        exp: '鋼索直徑減少達公稱直徑 7% 以上者，強度顯著下降，依法不得使用。'
+      },
+      {
+        id: 'w01_04', cat: 'w01',
+        q: '固定式起重機之過捲預防裝置，其捲揚用鋼索捲上至吊鉤上部與捲胴等之下端距離至少應保持多少公分以上？（直動式除外）',
+        opts: ['5 公分', '15 公分', '25 公分', '50 公分'],
+        ans: 2,
+        exp: '一般過捲預防裝置應保持 25 公分以上之距離（直動式則為 5 公分以上）。'
+      },
+      {
+        id: 'w01_05', cat: 'w01',
+        q: '設置於室外之架空起重機，為防止強風吹襲造成逸走，應設置下列何種裝置？',
+        opts: ['過捲預防裝置', '防逸走裝置（如軌道夾或插銷）', '過負荷預防裝置', '緩衝器'],
+        ans: 1,
+        exp: '室外起重機作業結束或遇強風時，應確實固定防逸走裝置（軌道夾、插銷等）以防逸走翻覆。'
+      },
+      {
+        id: 'w01_06', cat: 'w01',
+        q: '為防止吊掛用具由吊鉤脫落，吊鉤上必須裝設何種安全裝置？',
+        opts: ['防滑舌片', '緩衝彈簧', '限位開關', '警報器'],
+        ans: 0,
+        exp: '吊鉤必須裝設防滑舌片（安全扣），防止吊索或吊環意外脫出。'
+      },
+      {
+        id: 'w01_07', cat: 'w01',
+        q: '架空起重機之桁架承受額定荷重時，其容許撓度通常不得超過跨距的多少？',
+        opts: ['1/100', '1/300', '1/800', '1/2000'],
+        ans: 2,
+        exp: '一般架空起重機桁架在額定荷重下，撓度應在跨距之 1/800 以內，以確保結構剛性與運行平穩。'
+      },
+      {
+        id: 'w01_08', cat: 'w01',
+        q: '固定式起重機捲揚機構的主要組成元件，不包含下列何者？',
+        opts: ['電動機與減速機', '捲胴與制動器', '集電裝置', '鋼索與吊鉤'],
+        ans: 2,
+        exp: '集電裝置屬於供電系統，非捲揚機構本身之傳動組件。'
+      },
+      {
+        id: 'w01_09', cat: 'w01',
+        q: '每日作業前檢點起重機制動器（煞車）時，下列何者為正確之檢查方式？',
+        opts: ['直接吊起最大額定荷重測試', '無負荷試運轉確認動作確實，再以輕負荷確認煞車效能', '只需目視外觀無生鏽即可', '每週檢查一次即可'],
+        ans: 1,
+        exp: '每日作業前應先空載測試各機構與制動器，並以輕微起吊確認煞車無滑動。'
+      },
+      {
+        id: 'w01_10', cat: 'w01',
+        q: '鋼索發生下列何種情形時，仍可繼續使用？',
+        opts: ['已扭結者', '顯著變形或腐蝕者', '表面沾有適量潤滑油者', '一撚間素線斷裂達 12% 者'],
+        ans: 2,
+        exp: '鋼索適當塗抹專用潤滑油可防鏽並減少磨損；扭結、顯著腐蝕或斷線超標均禁止使用。'
+      },
+      {
+        id: 'w01_11', cat: 'w01',
+        q: '固定式起重機之軌道兩端應設置何種裝置，以防止起重機衝出軌道？',
+        opts: ['止檔器（軌道末端阻擋裝置）及緩衝器', '防滑舌片', '過負荷警報器', '風速計'],
+        ans: 0,
+        exp: '軌道兩端必須設有止檔器及緩衝器，吸收撞擊能量並防止出軌墜落。'
+      },
+      {
+        id: 'w01_12', cat: 'w01',
+        q: '檢點起重機吊鉤時，發現吊鉤開口寬度較原尺寸增加多少以上，應立即更換？',
+        opts: ['1%', '3%', '5%（依各廠規範通常 5%~10% 即需報廢）', '30%'],
+        ans: 2,
+        exp: '吊鉤開口變形增大（一般超過原尺寸 5% 以上或依製造廠標準）代表已過載塑性變形，不得再使用。'
+      },
+      {
+        id: 'w01_13', cat: 'w01',
+        q: '架空起重機之集電器（集電刷）檢點重點不包含下列何項？',
+        opts: ['集電刷磨耗情形', '與導電軌接觸是否良好有無火花', '彈簧張力是否適當', '捲胴溝槽深度'],
+        ans: 3,
+        exp: '捲胴溝槽深度屬於捲揚機構檢點項目，與集電器無關。'
+      },
+      {
+        id: 'w01_14', cat: 'w01',
+        q: '鋼索規格標示為「6×24」，其中數字「6」代表何種意義？',
+        opts: ['鋼索直徑 6mm', '鋼索由 6 股（撚）組成', '每股有 6 條素線', '安全係數為 6'],
+        ans: 1,
+        exp: '6×24 表示該鋼索由 6 股（撚）組成，每股由 24 條素線撚成。'
+      },
+      {
+        id: 'w01_15', cat: 'w01',
+        q: '固定式起重機之電磁制動器在電源切斷時，應處於何種狀態？',
+        opts: ['放鬆狀態', '制動（煞緊）狀態', '半滑動狀態', '視操作桿位置而定'],
+        ans: 1,
+        exp: '為確保停電時吊掛物不致墜落，電磁制動器必須採「斷電煞緊（常閉式）」設計。'
+      },
+      {
+        id: 'w01_16', cat: 'w01',
+        q: '操作前檢點確認按鈕開關箱（懸垂式開關）時，下列何者錯誤？',
+        opts: ['確認各方向標示清晰', '確認緊急停止按鈕功能正常', '電線外皮破損可用一般膠帶隨意纏繞繼續使用', '確認按鈕回彈順暢無卡滯'],
+        ans: 2,
+        exp: '控制電纜絕緣破損易造成感電或誤動作，應立即停用並請專業電氣人員更換修復。'
+      },
+
+      // ---------------- w02：吊掛、操作與指揮（16題） ----------------
+      {
+        id: 'w02_01', cat: 'w02',
+        q: '使用兩條吊索起吊荷物時，兩條吊索間之夾角原則上應保持在幾度以內最為安全？',
+        opts: ['30 度以內', '60 度以內', '90 度以內', '120 度以內'],
+        ans: 1,
+        exp: '吊索夾角越大，每條吊索承受的張力呈倍數增加，實務上安全夾角原則應控制在 60 度以內。'
+      },
+      {
+        id: 'w02_02', cat: 'w02',
+        q: '兩條等長吊索起吊 10 公噸重物，當吊索夾角為 120 度時，每條吊索所承受之張力約為多少公噸？',
+        opts: ['5 公噸', '5.77 公噸', '7.07 公噸', '10 公噸'],
+        ans: 3,
+        exp: '當夾角為 120 度時，cos(60°)=0.5，每條張力 T = W / (2 × 0.5) = W = 10 公噸，張力等於總重！'
+      },
+      {
+        id: 'w02_03', cat: 'w02',
+        q: '捲揚用鋼索當吊鉤降至最低位置時，捲胴上至少應保留幾圈以上之鋼索？',
+        opts: ['1 圈', '2 圈以上', '5 圈以上', '0 圈，靠末端夾頭固定即可'],
+        ans: 1,
+        exp: '法規規定吊鉤降至最低點時，捲胴上至少須留有 2 圈以上鋼索，以確保摩擦力並防止末端脫落。'
+      },
+      {
+        id: 'w02_04', cat: 'w02',
+        q: '吊掛用鋼索之安全係數，依法規定不得小於多少？',
+        opts: ['3', '4', '5', '6'],
+        ans: 3,
+        exp: '依起重升降機具安全規則規定，吊掛用鋼索之安全係數應在 6 以上。'
+      },
+      {
+        id: 'w02_05', cat: 'w02',
+        q: '起吊重物時，吊鉤應對準荷物的何處，以避免起吊瞬間產生擺動？',
+        opts: ['幾何中心', '重心正上方', '最輕的一端', '任意位置皆可'],
+        ans: 1,
+        exp: '吊鉤必須精確對準荷物重心正上方垂直起吊，才能避免離地時產生危險擺動或傾倒。'
+      },
+      {
+        id: 'w02_06', cat: 'w02',
+        q: '操作起重機起吊荷物離地約 10~20 公分時，應採取何種動作？',
+        opts: ['立即全速上升', '暫停確認煞車、平衡及吊掛穩固無誤後再行起吊', '直接橫行移動', '快速上下晃動測試'],
+        ans: 1,
+        exp: '起吊離地 10~20 公分時應「一時停止（試吊）」，確認煞車效能、重心平衡及吊索無異常後再作業。'
+      },
+      {
+        id: 'w02_07', cat: 'w02',
+        q: '起重機操作中，以短時間斷續通電方式微調荷物位置的操作稱為？',
+        opts: ['急停操作', '逆轉煞車', '寸動操作', '自由落體'],
+        ans: 2,
+        exp: '寸動操作（Inching）用於精確對位，但應避免過於頻繁以免燒毀馬達或接觸器。'
+      },
+      {
+        id: 'w02_08', cat: 'w02',
+        q: '起重機指揮手勢中，「雙手平伸掌心向下，左右水平擺動」通常代表何種信號？',
+        opts: ['捲上', '捲下', '緊急停止', '緩慢移動'],
+        ans: 2,
+        exp: '雙手平伸左右快速擺動（或交叉擺動）為緊急停止信號，操作人員見狀須立即停止所有動作。'
+      },
+      {
+        id: 'w02_09', cat: 'w02',
+        q: '當兩台固定式起重機同時聯吊（共吊）同一件超重或超長荷物時，下列何者最重要？',
+        opts: ['各自依經驗操作即可', '指定單一指揮人員統一指揮，並確保兩機荷重均不超過額定荷重', '速度越快越好', '不需考慮重心偏移'],
+        ans: 1,
+        exp: '雙機聯吊風險極高，必須由單一專責指揮人員統一指揮，保持同步並嚴格計算各機分配荷重。'
+      },
+      {
+        id: 'w02_10', cat: 'w02',
+        q: '操作起重機時，嚴禁利用何種方式強行拉動地面上的重物？',
+        opts: ['垂直起吊', '斜吊或拖拉', '使用專用吊樑', '確認重心後起吊'],
+        ans: 1,
+        exp: '嚴禁斜吊或拖拉重物，否則易造成鋼索脫槽、桁架受側向力損壞及重物擺動撞擊人員。'
+      },
+      {
+        id: 'w02_11', cat: 'w02',
+        q: '吊掛具有銳利邊角之鋼板或型鋼時，應採取何種保護措施？',
+        opts: ['直接以鋼索緊勒', '於邊角處加墊護角（如木塊、橡膠墊或專用護套）', '增加起吊速度', '改用細鋼索'],
+        ans: 1,
+        exp: '銳利邊角極易割斷或折損鋼索與纖維吊帶，必須加墊護角保護吊具。'
+      },
+      {
+        id: 'w02_12', cat: 'w02',
+        q: '關於起重機「消擺（止擺）」操作技巧，下列敘述何者正確？',
+        opts: ['反方向急速啟動', '當荷物擺至最高點準備回擺瞬間，朝荷物擺動方向順勢追車', '不斷按緊急停止', '將荷物直接撞向牆壁停止'],
+        ans: 1,
+        exp: '順勢追車（朝擺動方向適度加速跟上）可使吊索恢復垂直，有效消除荷物擺動。'
+      },
+      {
+        id: 'w02_13', cat: 'w02',
+        q: '使用吊鉤起吊時，若現場有多人同時發出不同指揮信號，操作人員應如何處置？',
+        opts: ['聽從職位最高者', '立即停止操作，僅聽從指定之專責指揮人員信號（但任何人發出緊急停止均應照辦）', '依自己判斷繼續操作', '聽從距離最近者'],
+        ans: 1,
+        exp: '操作人員應只接受指定指揮者的指令；惟「緊急停止」信號無論由何人發出均須立即執行。'
+      },
+      {
+        id: 'w02_14', cat: 'w02',
+        q: '將鋼索直接掛於吊鉤鉤尖（鉤嘴）處起吊，會造成何種危險？',
+        opts: ['增加吊升高度', '吊鉤承受異常彎矩導致變形斷裂或吊索滑脫', '減少鋼索磨損', '無任何影響'],
+        ans: 1,
+        exp: '吊索必須確實掛於吊鉤中心鞍部，掛於鉤尖會使吊鉤受力不均而撐開斷裂或滑脫。'
+      },
+      {
+        id: 'w02_15', cat: 'w02',
+        q: '關於起重機「額定荷重」之定義，下列何者正確？',
+        opts: ['吊升荷重加上吊鉤重量', '吊升荷重扣除吊鉤、抓斗等吊具之重量後所得之荷重', '起重機本身之總重量', '鋼索破斷荷重'],
+        ans: 1,
+        exp: '額定荷重 = 吊升荷重 − 吊具（吊鉤、抓斗、電磁鐵等）之重量，即實際可吊起荷物的最大重量。'
+      },
+      {
+        id: 'w02_16', cat: 'w02',
+        q: '起重機吊運荷物行進時，荷物底部距離地面障礙物或機台，一般應保持在何種高度為宜？',
+        opts: ['貼著地面拖行', '高出障礙物約 0.5 公尺以上之安全高度', '一定要升至過捲極限位置', '越高越好'],
+        ans: 1,
+        exp: '吊運時應高出沿途障礙物約 0.5 公尺以上，並避免無謂升至過高處以降低墜落與擺動風險。'
+      },
+
+      // ---------------- w03：安全措施（12題） ----------------
+      {
+        id: 'w03_01', cat: 'w03',
+        q: '室外固定式起重機遇強風來襲，每秒風速達多少公尺以上時，應立即停止作業？',
+        opts: ['每秒 5 公尺以上', '每秒 10 公尺以上', '每秒 20 公尺以上', '每秒 30 公尺以上'],
+        ans: 1,
+        exp: '依起重升降機具安全規則，強風（10 分鐘平均風速達每秒 10 公尺以上）致有危險之虞時，應停止作業。'
+      },
+      {
+        id: 'w03_02', cat: 'w03',
+        q: '起重機吊運荷物通過作業場所時，對於荷物下方之人員管制，下列何者正確？',
+        opts: ['戴安全帽即可在下方通行', '嚴禁任何人員進入吊舉物下方', '只要快速跑過即可', '荷物低於 1 公噸即可通行'],
+        ans: 1,
+        exp: '吊舉物下方隨時有鋼索斷裂或荷物滑落風險，依法嚴禁人員進入吊舉物下方。'
+      },
+      {
+        id: 'w03_03', cat: 'w03',
+        q: '為防止固定式起重機發生漏電感電事故，起重機本體及軌道應設置何種安全設施？',
+        opts: ['避雷針即可', '完善之設備接地及漏電斷路器', '塗上厚油漆', '鋪設木板'],
+        ans: 1,
+        exp: '良好接地可將漏電電流導入大地，搭配漏電斷路器可即時切斷電源，防止感電災害。'
+      },
+      {
+        id: 'w03_04', cat: 'w03',
+        q: '起重機作業接近高壓架空電線時，為防止感電災害，最首要的安全措施為何？',
+        opts: ['戴棉紗手套操作', '保持法定安全距離、裝設絕緣防護管或請電力公司停電，並指派專人監視', '加快作業速度迅速通過', '用竹竿將電線撥開'],
+        ans: 1,
+        exp: '接近高壓電線易發生電弧放電感電，必須保持安全距離、停電或裝設絕緣防護並設專人監視。'
+      },
+      {
+        id: 'w03_05', cat: 'w03',
+        q: '起重機運轉中突然發生停電時，操作人員應立即採取何種處置？',
+        opts: ['直接離開駕駛室休息', '將所有控制開關歸零（OFF），並切斷主電源開關，管制下方區域', '用手動強行放鬆煞車讓荷物掉下', '反覆按壓啟動鈕'],
+        ans: 1,
+        exp: '停電時應立即將控制器歸零並切斷主電源，防止復電瞬間突然啟動造成意外，同時管制荷物下方。'
+      },
+      {
+        id: 'w03_06', cat: 'w03',
+        q: '起重機進行維修、檢點或保養作業時，應於主電源開關處採取何種措施？',
+        opts: ['口頭通知同事即可', '切斷電源、上鎖並懸掛「檢修中禁止送電」標示牌', '只關閉控制開關不關主電源', '派一人站在旁邊看即可'],
+        ans: 1,
+        exp: '確實執行「上鎖掛牌（LOTO）」程序，可避免他人誤送電導致捲夾或感電重傷。'
+      },
+      {
+        id: 'w03_07', cat: 'w03',
+        q: '作業完畢離開起重機操作位置時，吊鉤應停放於何處最為安全？',
+        opts: ['懸吊著重物停在半空中', '卸下吊物，將吊鉤升至不妨礙人車通行之適當高度（勿觸及過捲開關）', '將吊鉤直接放倒在地面上', '隨意停放即可'],
+        ans: 1,
+        exp: '作業結束不得懸留重物，應將空鉤升至安全高度並停妥於指定停放位置，切斷主電源。'
+      },
+      {
+        id: 'w03_08', cat: 'w03',
+        q: '操作人員於高處駕駛室上下梯子時，應遵守何種安全守則？',
+        opts: ['單手拿工具快速爬上', '面向梯子，保持手腳三點接觸，不得手持物品攀爬', '背向梯子滑下', '直接跳下'],
+        ans: 1,
+        exp: '上下直梯應面向梯子並保持「三點接觸」（兩手一腳或兩腳一手），工具應以工具袋或繩索吊運。'
+      },
+      {
+        id: 'w03_09', cat: 'w03',
+        q: '為防止起重機發生過載翻覆或結構破壞，機具上應裝置何種安全設備？',
+        opts: ['過負荷預防裝置（過載限制器）', '倒車雷達', '方向燈', '冷氣機'],
+        ans: 0,
+        exp: '過負荷預防裝置可在吊重超過額定荷重時發出警報並切斷捲上電源，防止超載災害。'
+      },
+      {
+        id: 'w03_10', cat: 'w03',
+        q: '起重機運轉時若發現異常聲響、劇烈震動或焦臭味，應如何處理？',
+        opts: ['繼續做完這趟再說', '立即安全放下荷物、停止運轉並切斷電源，通知維修人員檢修', '加大馬力衝過去', '噴水降溫'],
+        ans: 1,
+        exp: '異常聲響與焦味通常是軸承損壞、煞車咬死或馬達過載短路前兆，應立即安全停機檢修。'
+      },
+      {
+        id: 'w03_11', cat: 'w03',
+        q: '起重機操作室（駕駛室）內應配備下列何種消防設備，以應對電氣火災？',
+        opts: ['水桶', '乾粉或二氧化碳滅火器', '泡沫滅火器', '沙包'],
+        ans: 1,
+        exp: '電氣火災（C 類火災）須使用不導電之二氧化碳或 ABC 乾粉滅火器，嚴禁用水或泡沫滅火。'
+      },
+      {
+        id: 'w03_12', cat: 'w03',
+        q: '使用固定式起重機從事吊掛作業時，嚴禁下列何種行為？',
+        opts: ['使用合格吊索', '以起重機吊運人員（搭乘設備例外且符合法規者除外）', '確認指揮手勢', '作業前實施檢點'],
+        ans: 1,
+        exp: '起重機原則上嚴禁乘載或吊升勞工，避免發生墜落重大職災。'
+      },
+
+      // ---------------- w04：安全衛生法規（12題） ----------------
+      {
+        id: 'w04_01', cat: 'w04',
+        q: '吊升荷重在多少公噸以上之固定式起重機，屬於職業安全衛生法所稱之「危險性機械」？',
+        opts: ['1 公噸以上', '3 公噸以上', '5 公噸以上', '10 公噸以上'],
+        ans: 1,
+        exp: '依職業安全衛生法施行細則規定，吊升荷重在 3 公噸以上之固定式起重機為危險性機械。'
+      },
+      {
+        id: 'w04_02', cat: 'w04',
+        q: '操作吊升荷重在 3 公噸以上之固定式起重機，操作人員必須具備下列何種資格？',
+        opts: ['普通小型車駕照', '固定式起重機操作單一級技術士證（或經訓練期滿測驗合格之法定資格）', '堆高機操作技術士證', '無須任何證照'],
+        ans: 1,
+        exp: '操作 3 公噸以上固定式起重機須具備該職類單一級技術士證（或早期受訓合格證書）。'
+      },
+      {
+        id: 'w04_03', cat: 'w04',
+        q: '操作吊升荷重在 0.5 公噸以上未滿 3 公噸之固定式起重機，操作人員須接受何種訓練？',
+        opts: ['一般安全衛生教育訓練即可', '特殊作業安全衛生教育訓練（固定式起重機操作人員）', '不須訓練', '僅需口頭指導'],
+        ans: 1,
+        exp: '吊升荷重未滿 3 公噸之固定式起重機操作人員，依法應接受特殊作業安全衛生教育訓練合格。'
+      },
+      {
+        id: 'w04_04', cat: 'w04',
+        q: '吊升荷重 3 公噸以上之固定式起重機設置完成後，非經檢查機構實施何種檢查合格，不得使用？',
+        opts: ['竣工檢查', '內部檢查', '重新檢查', '變更檢查'],
+        ans: 0,
+        exp: '危險性機械設置完成後，須經代行檢查機構實施「竣工檢查」合格並取得檢查合格證，始得使用。'
+      },
+      {
+        id: 'w04_05', cat: 'w04',
+        q: '固定式起重機之檢查合格證有效期限最長為幾年？',
+        opts: ['1 年', '2 年', '3 年', '5 年'],
+        ans: 1,
+        exp: '依危險性機械及設備安全檢查規則，固定式起重機檢查合格證有效期限最長為 2 年。'
+      },
+      {
+        id: 'w04_06', cat: 'w04',
+        q: '雇主對固定式起重機應多久實施一次整體定期檢查（含荷重試驗）？',
+        opts: ['每週一次', '每月一次', '每半年一次', '每年一次'],
+        ans: 3,
+        exp: '依職業安全衛生管理辦法，固定式起重機應「每年」就整體定期實施檢查一次，並「每月」就過捲預防裝置等重要項目定期檢查一次。'
+      },
+      {
+        id: 'w04_07', cat: 'w04',
+        q: '雇主依規定實施之固定式起重機定期檢查紀錄，應至少保存幾年？',
+        opts: ['1 年', '2 年', '3 年', '5 年'],
+        ans: 2,
+        exp: '依職業安全衛生管理辦法規定，定期檢查及重點檢查紀錄應保存 3 年。'
+      },
+      {
+        id: 'w04_08', cat: 'w04',
+        q: '使用吊升荷重 3 公噸以上之固定式起重機從事吊掛作業，吊掛作業人員須具備何種資格？',
+        opts: ['不需訓練', '接受吊掛作業人員特殊作業安全衛生教育訓練合格', '只需會打結即可', '具備汽車駕照'],
+        ans: 1,
+        exp: '從事使用起重機具之吊掛作業人員，依法須經特殊作業安全衛生教育訓練合格。'
+      },
+      {
+        id: 'w04_09', cat: 'w04',
+        q: '依職業安全衛生法規定，勞工發現有立即發生危險之虞時，得在不危及其他工作者安全情形下，採取何種作為？',
+        opts: ['繼續工作等待主管指示', '自行停止作業及退避至安全場所，並立即向直屬主管報告', '直接曠職回家', '自行拆除安全裝置'],
+        ans: 1,
+        exp: '職業安全衛生法第 18 條賦予勞工「退避權」，雇主不得因此予以解僱或不利處分。'
+      },
+      {
+        id: 'w04_10', cat: 'w04',
+        q: '固定式起重機之檢查合格證有效期限屆滿前多久，雇主應向檢查機構申請定期檢查？',
+        opts: ['屆滿前 1 個月', '屆滿後 1 個月內', '屆滿前 6 個月', '屆滿當日'],
+        ans: 0,
+        exp: '雇主應於檢查合格證有效期限屆滿前 1 個月，填具申請書向檢查機構申請定期檢查。'
+      },
+      {
+        id: 'w04_11', cat: 'w04',
+        q: '依起重升降機具安全規則，固定式起重機應於顯明易見處標示下列何項資訊？',
+        opts: ['製造商電話', '額定荷重', '操作員姓名', '購買價格'],
+        ans: 1,
+        exp: '起重機應於顯明處清楚標示「額定荷重」，提醒操作及吊掛人員切勿超載。'
+      },
+      {
+        id: 'w04_12', cat: 'w04',
+        q: '固定式起重機變更桁架、伸臂等主要結構部分時，雇主應向檢查機構申請何種檢查？',
+        opts: ['竣工檢查', '變更檢查', '定期檢查', '型式檢查'],
+        ans: 1,
+        exp: '變更主要結構部分（如桁架、伸臂、捲揚裝置等）依法須申請「變更檢查」合格後方可使用。'
+      },
+
+      // ---------------- c90006：職業安全衛生（6題） ----------------
+      {
+        id: 'c90006_01', cat: 'c90006',
+        q: '依職業安全衛生法規定，雇主對新僱勞工或在職勞工於變更工作前，應實施何種訓練？',
+        opts: ['職前體能訓練', '適於各該工作必要之一般安全衛生教育訓練', '語言訓練', '理財訓練'],
+        ans: 1,
+        exp: '雇主對新僱或變更工作之勞工，應施以必要之安全衛生教育訓練（一般至少 3 小時）。'
+      },
+      {
+        id: 'c90006_02', cat: 'c90006',
+        q: '工作場所發生職業災害，罹災人數在多少人以上（或發生死亡災害），雇主應於 8 小時內通報勞動檢查機構？',
+        opts: ['1 人以上（死亡）或 3 人以上（受傷）', '5 人以上', '10 人以上', '20 人以上'],
+        ans: 0,
+        exp: '依職安法第 37 條，發生死亡災害、罹災人數 3 人以上或罹災 1 人以上需住院治療者，須於 8 小時內通報。'
+      },
+      {
+        id: 'c90006_03', cat: 'c90006',
+        q: '下列何者為預防高處作業墜落災害最有效之工程控制措施？',
+        opts: ['張貼警語標示', '設置護欄、護蓋或安全網等防墜設施', '口頭提醒小心', '穿戴棉質手套'],
+        ans: 1,
+        exp: '工程控制（設置護欄、安全網）優於管理控制與個人防護具，能從源頭阻絕墜落風險。'
+      },
+      {
+        id: 'c90006_04', cat: 'c90006',
+        q: '勞工於噪音超過多少分貝之工作場所作業，雇主應使勞工戴用有效之耳塞、耳罩等防音防護具？',
+        opts: ['65 分貝', '75 分貝', '85 分貝', '105 分貝'],
+        ans: 2,
+        exp: '依職業安全衛生設施規則，工作日 8 小時日時量平均音壓級超過 85 分貝，應提供並使勞工佩戴防音防護具。'
+      },
+      {
+        id: 'c90006_05', cat: 'c90006',
+        q: '安全標示中，用以表示「禁止」之顏色通常為何？',
+        opts: ['綠色', '藍色', '紅色', '黃色'],
+        ans: 2,
+        exp: '安全色中：紅色代表禁止與消防、黃色代表警告、藍色代表指令、綠色代表安全與急救。'
+      },
+      {
+        id: 'c90006_06', cat: 'c90006',
+        q: '搬運重物時，為避免腰部拉傷，正確的搬運姿勢為何？',
+        opts: ['彎腰直腿迅速拉起', '屈膝蹲下、保持背部挺直，利用腿部力量站起', '單手提起並扭轉腰部', '身體遠離重物搬運'],
+        ans: 1,
+        exp: '屈膝挺背、讓重物靠近身體重心，以腿部肌力抬起可大幅降低椎間盤壓力。'
+      },
+
+      // ---------------- c90007：工作倫理與職業道德（6題） ----------------
+      {
+        id: 'c90007_01', cat: 'c90007',
+        q: '技術士證照之使用，下列何種行為符合職業道德與法規？',
+        opts: ['將證照租借給他人使用以賺取外快', '親自執業並妥善保管證照，絕不轉借他人', '偽造證照影本應徵', '將證照借給朋友應付稽查'],
+        ans: 1,
+        exp: '技術士證照專屬於本人，嚴禁租借、轉讓或偽造，違者將面臨撤銷證照及法律責任。'
+      },
+      {
+        id: 'c90007_02', cat: 'c90007',
+        q: '在職場上發現公司作業流程有潛在安全漏洞時，具備職業道德的員工應如何處理？',
+        opts: ['事不關己保持沉默', '主動向主管或職安單位反映並提出改善建議', '直接拍照上傳網路公審', '等發生意外再說'],
+        ans: 1,
+        exp: '主動反映安全隱患並協助改善，是守護同事生命安全與展現專業倫理的表現。'
+      },
+      {
+        id: 'c90007_03', cat: 'c90007',
+        q: '依營業秘密法規定，員工離職後對於原任職公司之機密技術或客戶資料，應採取何種態度？',
+        opts: ['可自由帶走賣給競爭對手', '仍負有保密義務，不得擅自洩漏或使用', '只要離職滿一天即可公開', '可分享在公開社群'],
+        ans: 1,
+        exp: '營業秘密受法律保護，員工無論在職或離職均不得非法取得、使用或洩漏。'
+      },
+      {
+        id: 'c90007_04', cat: 'c90007',
+        q: '關於職場性別平等與性騷擾防治，下列敘述何者正確？',
+        opts: ['開黃腔只是活躍氣氛不算性騷擾', '應尊重所有同仁，任何不受歡迎且具性意味之言行皆屬職場性騷擾，應予禁止', '只有女性會遇到性騷擾', '私下發生就與公司無關'],
+        ans: 1,
+        exp: '依性別平等工作法，任何性別皆可能遭受性騷擾，雇主與員工皆應共同維護友善職場環境。'
+      },
+      {
+        id: 'c90007_05', cat: 'c90007',
+        q: '承攬商為求工程進度，要求操作人員拆除起重機過負荷預防裝置以超載吊運，操作人員應如何回應？',
+        opts: ['配合業主要求超載作業', '堅決拒絕並說明法規與安全風險，絕不破壞安全裝置', '要求加薪後再超載', '偷偷拆除不被發現即可'],
+        ans: 1,
+        exp: '維護公共與作業安全高於一切利益，操作人員應堅守專業底線，拒絕違法與危險指令。'
+      },
+      {
+        id: 'c90007_06', cat: 'c90007',
+        q: '下列何者屬於職場上尊重智慧財產權的正確作法？',
+        opts: ['使用盜版軟體節省公司成本', '使用合法授權軟體，引用他人資料時註明出處', '將他人設計圖改名當作自己作品', '大量影印整本受著作權保護之書籍販售'],
+        ans: 1,
+        exp: '使用正版授權軟體與合法引用資料，是遵守著作權法與職業道德的基本要求。'
+      },
+
+      // ---------------- c90008：環境保護（6題） ----------------
+      {
+        id: 'c90008_01', cat: 'c90008',
+        q: '起重機保養更換下來的廢潤滑油（廢機油），應如何處理最符合環保法規？',
+        opts: ['直接倒入水溝', '以專用容器收集妥善貯存，並委託合格之廢棄物清除處理機構回收處理', '與一般生活垃圾混合丟棄', '倒在空地自然蒸發'],
+        ans: 1,
+        exp: '廢潤滑油屬於事業廢棄物，任意傾倒會嚴重污染土壤與地下水，必須交由合法業者回收處理。'
+      },
+      {
+        id: 'c90008_02', cat: 'c90008',
+        q: '下列何者為我國「資源回收分類」之主要目的？',
+        opts: ['增加垃圾掩埋量', '減少垃圾量並讓資源循環再利用，降低環境負荷', '提高焚化爐燃燒溫度', '單純為了美觀'],
+        ans: 1,
+        exp: '落實資源回收可減少廢棄物處理壓力，並將塑膠、金屬、紙類等再生利用。'
+      },
+      {
+        id: 'c90008_03', cat: 'c90008',
+        q: '空氣品質指標（AQI）數值越高，代表空氣品質如何？',
+        opts: ['越好', '越差，對人體健康危害越大', '與健康無關', '代表降雨機率越高'],
+        ans: 1,
+        exp: 'AQI 數值越大表示空氣污染越嚴重（如 0~50 為良好，151 以上對所有族群不健康）。'
+      },
+      {
+        id: 'c90008_04', cat: 'c90008',
+        q: '下列何者是造成地球溫室效應加劇最主要的氣體？',
+        opts: ['氧氣', '氮氣', '二氧化碳（CO2）', '氬氣'],
+        ans: 2,
+        exp: '燃燒化石燃料排放大量二氧化碳，是造成全球暖化與氣候變遷最主要的溫室氣體。'
+      },
+      {
+        id: 'c90008_05', cat: 'c90008',
+        q: '環保署（現環境部）推動之環保標章圖案為「一片綠色樹葉包裹著純淨、不受污染的地球」，其象徵意義為何？',
+        opts: ['高價、奢華、進口', '可回收、低污染、省資源', '一次性使用、方便丟棄', '高耗能、高產量'],
+        ans: 1,
+        exp: '我國環保標章代表產品具備「可回收、低污染、省資源」之環保特性。'
+      },
+      {
+        id: 'c90008_06', cat: 'c90008',
+        q: '廠區內進行戶外吊裝作業時，為降低噪音對周遭社區之影響，下列作法何者正確？',
+        opts: ['夜間深夜施工最安靜', '定期潤滑保養機具減少異音，並遵守噪音管制時段規定', '拆除消音設備', '無須理會鄰居反映'],
+        ans: 1,
+        exp: '妥善保養機具可降低機械運轉噪音，並應遵守法定施工與噪音管制規定。'
+      },
+
+      // ---------------- c90009：節能減碳（6題） ----------------
+      {
+        id: 'c90009_01', cat: 'c90009',
+        q: '下列何種作法最有助於工廠內電動起重機達到「節能減碳」之效果？',
+        opts: ['長時間空轉不關主電源', '規劃最佳吊運路徑減少無效空跑，並於非作業時段關閉主電源', '頻繁進行無意義的寸動點放', '忽略軸承潤滑增加摩擦阻力'],
+        ans: 1,
+        exp: '減少空跑、保持良好潤滑及待機斷電，能有效降低電力損耗與碳排放。'
+      },
+      {
+        id: 'c90009_02', cat: 'c90009',
+        q: '選購電器或照明設備時，能源效率分級標示為第幾級代表最省電？',
+        opts: ['第 1 級', '第 3 級', '第 5 級', '級數越大越省電'],
+        ans: 0,
+        exp: '能源效率分級 1 至 5 級中，第 1 級能源效率最高、最省電。'
+      },
+      {
+        id: 'c90009_03', cat: 'c90009',
+        q: '辦公室或廠區冷氣空調溫度設定每調高 1°C，約可節省多少空調用電？',
+        opts: ['約 1%', '約 6%', '約 25%', '完全不會省電'],
+        ans: 1,
+        exp: '冷氣設定於 26~28°C 並搭配電風扇，每調高 1°C 約可節省 6% 空調用電。'
+      },
+      {
+        id: 'c90009_04', cat: 'c90009',
+        q: '下列何種照明燈具之發光效率最高且最節能？',
+        opts: ['傳統白熾燈泡', '鹵素燈', 'LED 燈具', '水銀燈'],
+        ans: 2,
+        exp: 'LED 燈具具有發光效率高、壽命長、耗電低且不含汞等優點，為目前最節能之照明選擇。'
+      },
+      {
+        id: 'c90009_05', cat: 'c90009',
+        q: '關於台灣 2050 淨零排放目標，下列何者屬於再生能源？',
+        opts: ['燃煤發電', '太陽光電與離岸風力發電', '重油發電', '柴油發電機'],
+        ans: 1,
+        exp: '太陽光電、風力、水力、地熱等皆屬於低碳永續之再生能源。'
+      },
+      {
+        id: 'c90009_06', cat: 'c90009',
+        q: '下列何者為日常生活與職場中落實「減碳」的良好習慣？',
+        opts: ['印表機一律單面列印', '隨手關閉不必要之電源與照明、雙面列印及自備環保杯', '離開座位不關電腦螢幕', '短程距離堅持開車'],
+        ans: 1,
+        exp: '隨手關燈斷電、減少紙張與一次性用品消耗，皆能直接減少碳足跡。'
+      }
+    ];
+
+    /* ==========================================================================
+       3. 應用程式狀態與 LocalStorage 管理
+    ========================================================================== */
+    const STORAGE_KEYS = {
+      BANK: 'crane06100_bank_v1',
+      PROGRESS: 'crane06100_progress_v1',
+      SETTINGS: 'crane06100_settings_v1'
+    };
+
+    let state = {
+      tab: 'home', // 'home' | 'browse' | 'review' | 'quiz' | 'result'
+      questions: [],
+      progress: {
+        practicedIds: [], // 已練習過之題目 ID
+        wrongIds: [],     // 錯題待複習 ID
+        bookmarks: []     // 重點收藏 ID
+      },
+      settings: {
+        dark: true,
+        sound: true,
+        mockCount: 80 // 20 | 50 | 80
+      },
+      // 題庫瀏覽狀態
+      browse: {
+        cat: 'all',
+        keyword: '',
+        showAns: true
+      },
+      // 錯題/收藏分頁狀態
+      reviewTab: 'wrong', // 'wrong' | 'bookmark'
+      // 測驗進行狀態
+      quiz: null,
+      // 結果頁篩選
+      resultFilter: 'all', // 'all' | 'wrong'
+      timerId: null
+    };
+
+    // 載入資料
+    function loadState() {
+      try {
+        const savedBank = localStorage.getItem(STORAGE_KEYS.BANK);
+        if (savedBank) {
+          const parsed = JSON.parse(savedBank);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.questions = parsed;
+          } else {
+            state.questions = [...DEFAULT_QUESTIONS];
+          }
+        } else {
+          state.questions = [...DEFAULT_QUESTIONS];
+        }
+
+        const savedProg = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+        if (savedProg) {
+          const p = JSON.parse(savedProg);
+          state.progress = {
+            practicedIds: Array.isArray(p.practicedIds) ? p.practicedIds : [],
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+            bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : []
+          };
+        }
+
+        const savedSet = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSet) {
+          state.settings = { ...state.settings, ...JSON.parse(savedSet) };
+        }
+      } catch (e) {
+        state.questions = [...DEFAULT_QUESTIONS];
+      }
+      applyTheme();
+      updateHeaderIcons();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+      } catch (e) {}
+      updateBottomBadge();
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    function saveBank() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(state.questions));
+      } catch (e) {}
+    }
+
+    // 嘗試自動讀取同目錄下 questions.json（若未自訂題庫且部署於伺服器時）
+    async function tryAutoFetchExternalBank() {
+      if (localStorage.getItem(STORAGE_KEYS.BANK)) return;
+      try {
+        const res = await fetch('./questions.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0 && data[0].q && Array.isArray(data[0].opts)) {
+          state.questions = data;
+          saveBank();
+          render();
+          showToast(`已自動載入外部題庫（共 ${data.length} 題）`);
+        }
+      } catch (e) {
+        // 離線或無外部檔案時靜默使用內建題庫
+      }
+    }
+
+    /* ==========================================================================
+       4. 音效系統（Web Audio API，離線零依賴）
+    ========================================================================== */
+    let audioCtx = null;
+    function playSound(type) {
+      if (!state.settings.sound) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       5. 主題、音效與 Toast 工具
+    ========================================================================== */
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.settings.dark) {
+        html.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b1120');
+      } else {
+        html.classList.remove('dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f1f5f9');
+      }
+    }
+
+    function updateHeaderIcons() {
+      document.getElementById('btn-theme').textContent = state.settings.dark ? '☀️' : '🌙';
+      document.getElementById('btn-sound').textContent = state.settings.sound ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      state.settings.dark = !state.settings.dark;
+      applyTheme();
+      updateHeaderIcons();
+      saveSettings();
+      playSound('click');
+    }
+
+    function toggleSound() {
+      state.settings.sound = !state.settings.sound;
+      updateHeaderIcons();
+      saveSettings();
+      if (state.settings.sound) playSound('correct');
+      showToast(state.settings.sound ? '已開啟音效提示' : '已靜音');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // 通用確認視窗
+    let confirmCallback = null;
+    function openConfirmModal(title, msg, okText, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText || '確定';
+      confirmCallback = onOk;
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ==========================================================================
+       6. 輔助計算函式
+    ========================================================================== */
+    function getQuestionsByCat(catId) {
+      return state.questions.filter(q => q.cat === catId);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function isBookmarked(id) {
+      return state.progress.bookmarks.includes(id);
+    }
+
+    function toggleBookmark(id, silent = false) {
+      const idx = state.progress.bookmarks.indexOf(id);
+      if (idx >= 0) {
+        state.progress.bookmarks.splice(idx, 1);
+        if (!silent) showToast('已取消收藏');
+      } else {
+        state.progress.bookmarks.push(id);
+        if (!silent) showToast('已加入重點收藏');
+      }
+      saveProgress();
+      playSound('click');
+      render();
+    }
+
+    function updateBottomBadge() {
+      const badge = document.getElementById('nav-wrong-badge');
+      const count = state.progress.wrongIds.length;
+      if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ==========================================================================
+       7. 分頁切換與底部導覽列控制
+    ========================================================================== */
+    function switchTab(tab) {
+      if (state.tab === 'quiz' && tab !== 'quiz') {
+        openConfirmModal('確定離開測驗？', '目前作答尚未交卷，離開後本次測驗進度將不會保留。', '離開測驗', () => {
+          stopTimer();
+          state.quiz = null;
+          state.tab = tab;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+        return;
+      }
+      stopTimer();
+      state.tab = tab;
+      playSound('click');
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function updateNavVisibility() {
+      const bottomNav = document.getElementById('bottom-nav');
+      const main = document.getElementById('app-main');
+      const isQuiz = state.tab === 'quiz';
+
+      if (isQuiz) {
+        bottomNav.classList.add('hidden');
+        main.classList.remove('main-content-pad');
+        main.classList.add('quiz-content-pad');
+      } else {
+        bottomNav.classList.remove('hidden');
+        main.classList.add('main-content-pad');
+        main.classList.remove('quiz-content-pad');
+      }
+
+      ['home', 'browse', 'review'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        const active = (state.tab === t) || (state.tab === 'result' && t === 'home');
+        btn.className = `tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl ${
+          active ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+      updateBottomBadge();
+    }
+
+    /* ==========================================================================
+       8. 啟動各種測驗模式
+    ========================================================================== */
+    function startSequentialPractice(catId) {
+      let list = [];
+      let title = '';
+      if (catId === 'all_pro') {
+        PRO_KEYS.forEach(k => list.push(...getQuestionsByCat(k)));
+        title = '全部工作項目循序練習';
+      } else {
+        list = getQuestionsByCat(catId);
+        title = `${CATEGORIES[catId].code} 順序練習`;
+      }
+      if (list.length === 0) {
+        showToast('此分類目前尚無題目');
+        return;
+      }
+      initQuiz({
+        mode: 'practice',
+        title,
+        questions: list,
+        timeLimitSec: 0
+      });
+    }
+
+    function startSingleSubjectQuiz(catId) {
+      const pool = getQuestionsByCat(catId);
+      if (pool.length === 0) {
+        showToast('此科目目前尚無題目');
+        return;
+      }
+      const picked = shuffle(pool).slice(0, 20);
+      initQuiz({
+        mode: 'single20',
+        title: `${CATEGORIES[catId].name}（隨機${picked.length}題）`,
+        questions: picked,
+        timeLimitSec: 0
+      });
+    }
+
+    function setMockCount(n) {
+      state.settings.mockCount = n;
+      saveSettings();
+      playSound('click');
+      render();
+    }
+
+    function startMockExam() {
+      const targetTotal = state.settings.mockCount || 80;
+      const proPool = shuffle(state.questions.filter(q => PRO_KEYS.includes(q.cat)));
+      const commonPool = shuffle(state.questions.filter(q => COMMON_KEYS.includes(q.cat)));
+
+      // 依正式檢定規格：專業 80%（64題）+ 共同 20%（16題）
+      let proTarget = Math.round(targetTotal * 0.8);
+      let commonTarget = targetTotal - proTarget;
+
+      let pickedPro = proPool.slice(0, proTarget);
+      let pickedCommon = commonPool.slice(0, commonTarget);
+
+      // 若任一池不足，由另一池補足
+      if (pickedPro.length < proTarget) {
+        const lack = proTarget - pickedPro.length;
+        pickedCommon = commonPool.slice(0, commonTarget + lack);
+      } else if (pickedCommon.length < commonTarget) {
+        const lack = commonTarget - pickedCommon.length;
+        pickedPro = proPool.slice(0, proTarget + lack);
+      }
+
+      const combined = shuffle([...pickedPro, ...pickedCommon]);
+      if (combined.length === 0) {
+        showToast('題庫為空，請先匯入題目');
+        return;
+      }
+
+      initQuiz({
+        mode: 'mock',
+        title: `隨機模擬測驗（${combined.length}題）`,
+        questions: combined,
+        timeLimitSec: 100 * 60 // 100 分鐘
+      });
+    }
+
+    function startWrongReviewQuiz() {
+      const list = state.questions.filter(q => state.progress.wrongIds.includes(q.id));
+      if (list.length === 0) {
+        showToast('目前沒有錯題待複習');
+        return;
+      }
+      initQuiz({
+        mode: 'practice',
+        title: `錯題重練（共 ${list.length} 題）`,
+        questions: shuffle(list),
+        timeLimitSec: 0
+      });
+    }
+
+    function initQuiz({ mode, title, questions, timeLimitSec }) {
+      stopTimer();
+      const total = questions.length;
+      const pointsPerQ = 100 / total;
+      state.quiz = {
+        mode, // 'practice' | 'single20' | 'mock'
+        title,
+        questions,
+        answers: new Array(total).fill(null),
+        currentIndex: 0,
+        pointsPerQ,
+        score: 100, // 順序/單科採滿分100答錯扣分制；模擬考交卷結算
+        lastDeduction: null,
+        timeLeft: timeLimitSec,
+        elapsed: 0
+      };
+      state.tab = 'quiz';
+      playSound('click');
+
+      state.timerId = setInterval(() => {
+        if (!state.quiz) return;
+        if (state.quiz.mode === 'mock') {
+          state.quiz.timeLeft--;
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatTime(Math.max(0, state.quiz.timeLeft));
+          if (state.quiz.timeLeft <= 0) {
+            finishQuiz(true);
+          }
+        } else {
+          state.quiz.elapsed++;
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatTime(state.quiz.elapsed);
+        }
+      }, 1000);
+
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    /* ==========================================================================
+       9. 作答邏輯與交卷結算
+    ========================================================================== */
+    function selectOption(optIdx) {
+      const qz = state.quiz;
+      if (!qz) return;
+      const idx = qz.currentIndex;
+      const qObj = qz.questions[idx];
+
+      // 順序練習 & 單科20題：作答後即鎖定不可修改
+      if (qz.mode !== 'mock' && qz.answers[idx] !== null) return;
+
+      qz.answers[idx] = optIdx;
+
+      // 記錄已練習
+      if (!state.progress.practicedIds.includes(qObj.id)) {
+        state.progress.practicedIds.push(qObj.id);
+      }
+
+      if (qz.mode !== 'mock') {
+        const isCorrect = optIdx === qObj.ans;
+        if (isCorrect) {
+          qz.lastDeduction = null;
+          playSound('correct');
+          // 若答對則從錯題本移除
+          const wIdx = state.progress.wrongIds.indexOf(qObj.id);
+          if (wIdx >= 0) state.progress.wrongIds.splice(wIdx, 1);
+        } else {
+          const deduct = qz.pointsPerQ;
+          qz.score = Math.max(0, +(qz.score - deduct).toFixed(2));
+          qz.lastDeduction = `-${Number.isInteger(deduct) ? deduct : deduct.toFixed(2)}`;
+          playSound('wrong');
+          if (!state.progress.wrongIds.includes(qObj.id)) {
+            state.progress.wrongIds.push(qObj.id);
+          }
+        }
+        saveProgress();
+      } else {
+        playSound('click');
+        saveProgress();
+      }
+
+      render();
+    }
+
+    function goQuestion(idx) {
+      if (!state.quiz) return;
+      if (idx < 0 || idx >= state.quiz.questions.length) return;
+      state.quiz.currentIndex = idx;
+      state.quiz.lastDeduction = null;
+      closeJumpModal();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmFinishQuiz() {
+      const qz = state.quiz;
+      if (!qz) return;
+      const unanswered = qz.answers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `尚有 ${unanswered} 題未作答，未作答題目將不計分（視同答錯）。確定要現在交卷嗎？`
+        : '所有題目皆已作答完成，確定要交卷並結算成績嗎？';
+      openConfirmModal('確認交卷', msg, '確定交卷', () => finishQuiz(false));
+    }
+
+    function finishQuiz(autoTimeout) {
+      const qz = state.quiz;
+      if (!qz) return;
+      stopTimer();
+
+      let correctCount = 0;
+      let proCorrect = 0, proTotal = 0;
+      let commonCorrect = 0, commonTotal = 0;
+
+      qz.questions.forEach((qObj, i) => {
+        const userAns = qz.answers[i];
+        const isCorrect = userAns === qObj.ans;
+        const isPro = PRO_KEYS.includes(qObj.cat);
+
+        if (isPro) proTotal++;
+        else commonTotal++;
+
+        if (isCorrect) {
+          correctCount++;
+          if (isPro) proCorrect++;
+          else commonCorrect++;
+          const wIdx = state.progress.wrongIds.indexOf(qObj.id);
+          if (wIdx >= 0) state.progress.wrongIds.splice(wIdx, 1);
+        } else {
+          if (!state.progress.wrongIds.includes(qObj.id)) {
+            state.progress.wrongIds.push(qObj.id);
+          }
+        }
+      });
+
+      saveProgress();
+
+      const total = qz.questions.length;
+      const finalScore = +(correctCount * qz.pointsPerQ).toFixed(2);
+      const proScore = +(proCorrect * qz.pointsPerQ).toFixed(2);
+      const commonScore = +(commonCorrect * qz.pointsPerQ).toFixed(2);
+
+      qz.result = {
+        finalScore,
+        passed: finalScore >= 60,
+        correctCount,
+        wrongCount: total - correctCount,
+        proCorrect,
+        proTotal,
+        proScore,
+        commonCorrect,
+        commonTotal,
+        commonScore,
+        autoTimeout
+      };
+
+      state.resultFilter = 'all';
+      state.tab = 'result';
+      playSound(finalScore >= 60 ? 'correct' : 'wrong');
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ==========================================================================
+       10. 跳題選單彈窗
+    ========================================================================== */
+    function openJumpModal() {
+      const qz = state.quiz;
+      if (!qz) return;
+      const grid = document.getElementById('jump-grid');
+      grid.innerHTML = qz.questions.map((qObj, i) => {
+        const ans = qz.answers[i];
+        const isCur = i === qz.currentIndex;
+        const bm = isBookmarked(qObj.id);
+        let bg = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+
+        if (ans !== null) {
+          if (qz.mode === 'mock') {
+            bg = 'bg-emerald-500 text-white';
+          } else {
+            bg = ans === qObj.ans ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white';
+          }
+        }
+
+        return `
+          <button onclick="goQuestion(${i})" class="tap-scale relative h-10 rounded-xl font-bold text-xs flex items-center justify-center ${bg} ${isCur ? 'ring-2 ring-blue-400 ring-offset-2 ring-offset-white dark:ring-offset-darkcard' : ''} ${bm ? 'border-2 border-amber-400' : ''}">
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('jump-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeJumpModal() {
+      const modal = document.getElementById('jump-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ==========================================================================
+       11. 管理後台功能（匯入 / 匯出 / 恢復預設）
+    ========================================================================== */
+    function openAdminModal() {
+      const total = state.questions.length;
+      document.getElementById('admin-total-count').textContent = `共 ${total} 題`;
+
+      const statsHtml = Object.values(CATEGORIES).map(cat => {
+        const cnt = getQuestionsByCat(cat.id).length;
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder">
+            <span class="truncate text-slate-600 dark:text-slate-300">${cat.name}</span>
+            <span class="font-bold text-amber-600 dark:text-amber-400 ml-2">${cnt}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('admin-stats-grid').innerHTML = statsHtml;
+
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function validateAndImportBank(jsonText) {
+      try {
+        const data = JSON.parse(jsonText);
+        if (!Array.isArray(data) || data.length === 0) {
+          showToast('匯入失敗：JSON 必須為非空陣列');
+          return;
+        }
+        const valid = data.filter(item =>
+          item && typeof item.q === 'string' &&
+          Array.isArray(item.opts) && item.opts.length === 4 &&
+          typeof item.ans === 'number' && item.ans >= 0 && item.ans <= 3 &&
+          CATEGORIES[item.cat]
+        ).map((item, idx) => ({
+          id: item.id || `${item.cat}_imp_${idx}`,
+          cat: item.cat,
+          q: item.q,
+          opts: item.opts,
+          ans: item.ans,
+          exp: item.exp || '暫無解析。'
+        }));
+
+        if (valid.length === 0) {
+          showToast('匯入失敗：格式不符合題庫規範');
+          return;
+        }
+
+        state.questions = valid;
+        saveBank();
+        openAdminModal();
+        render();
+        showToast(`成功匯入 ${valid.length} 題！`);
+      } catch (e) {
+        showToast('JSON 解析錯誤，請檢查語法');
+      }
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => validateAndImportBank(ev.target.result);
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    function importFromTextarea() {
+      const val = document.getElementById('json-paste-input').value.trim();
+      if (!val) {
+        showToast('請先貼上 JSON 內容');
+        return;
+      }
+      validateAndImportBank(val);
+    }
+
+    function downloadJsonTemplate() {
+      const sample = state.questions.slice(0, 8);
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '06100_questions_template.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 JSON 題庫範本');
+    }
+
+    function confirmRestoreDefaultBank() {
+      openConfirmModal('恢復預設內建題庫', '確定要清除已匯入的自訂題庫，並恢復為內建 80 題精選考題嗎？', '恢復預設', () => {
+        localStorage.removeItem(STORAGE_KEYS.BANK);
+        state.questions = [...DEFAULT_QUESTIONS];
+        openAdminModal();
+        render();
+        showToast('已恢復預設內建題庫');
+      });
+    }
+
+    function confirmResetAllProgress() {
+      openConfirmModal('重設所有作答紀錄', '此操作將清除您的「已練習題數」、「錯題待複習」與「重點收藏題」，且無法復原。確定要重設嗎？', '確定重設', () => {
+        state.progress = { practicedIds: [], wrongIds: [], bookmarks: [] };
+        saveProgress();
+        render();
+        showToast('已重設所有作答紀錄');
+      });
+    }
+
+    /* ==========================================================================
+       12. 畫面渲染：首頁 / 題庫瀏覽 / 錯題收藏 / 測驗進行 / 測驗結果
+    ========================================================================== */
+    function render() {
+      updateNavVisibility();
+      const main = document.getElementById('app-main');
+
+      if (state.tab === 'home') main.innerHTML = renderHome();
+      else if (state.tab === 'browse') main.innerHTML = renderBrowse();
+      else if (state.tab === 'review') main.innerHTML = renderReview();
+      else if (state.tab === 'quiz') main.innerHTML = renderQuiz();
+      else if (state.tab === 'result') main.innerHTML = renderResult();
+    }
+
+    // ---------------- 首頁渲染 ----------------
+    function renderHome() {
+      const totalQ = state.questions.length;
+      const practiced = state.progress.practicedIds.filter(id => state.questions.some(q => q.id === id)).length;
+      const wrongCount = state.progress.wrongIds.filter(id => state.questions.some(q => q.id === id)).length;
+      const bmCount = state.progress.bookmarks.filter(id => state.questions.some(q => q.id === id)).length;
+      const pct = totalQ > 0 ? Math.round((practiced / totalQ) * 100) : 0;
+
+      const totalPro = state.questions.filter(q => PRO_KEYS.includes(q.cat)).length;
+
+      return `
+        <div class="space-y-5">
+          <!-- 1. 學習進度總覽卡片 -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
+                <span>📊</span>
+                <span>學習進度總覽</span>
+              </div>
+              <span class="text-sm font-extrabold text-amber-500">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-4">
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200/80 dark:border-darkborder p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">${practiced} / ${totalQ}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">已練習題數</div>
+              </div>
+              <div onclick="state.reviewTab='wrong'; switchTab('review')" class="tap-scale cursor-pointer rounded-xl bg-red-500/5 dark:bg-red-500/10 border border-red-500/20 p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-red-500">${wrongCount}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">錯題待複習</div>
+              </div>
+              <div onclick="state.reviewTab='bookmark'; switchTab('review')" class="tap-scale cursor-pointer rounded-xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-amber-500">${bmCount}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">重點收藏題</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. 功能 1：依工作項目順序練習 -->
+          <section class="bg-white dark:bg-darkcard border-2 border-amber-500/60 rounded-2xl p-4 sm:p-5 shadow-md shadow-amber-500/5 space-y-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs">功能 1</span>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">依工作項目順序練習</h2>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              支援隨時跳題；作答後即鎖定不可修改，答錯立即顯示正解且分數照扣，交卷後統一結算總分。
+            </p>
+            <div class="space-y-2.5">
+              ${PRO_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <button onclick="startSequentialPractice('${k}')" class="tap-scale w-full text-left rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-darkbg/70 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-darkborder p-3.5 transition">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-bold text-amber-600 dark:text-amber-400">${c.code}</span>
+                      <span class="text-slate-500 dark:text-slate-400">收錄 ${cnt} / 公告 ${c.official} 題</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">${c.name} →</div>
+                  </button>
+                `;
+              }).join('')}
+
+              <button onclick="startSequentialPractice('all_pro')" class="tap-scale w-full text-left rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 p-4 shadow-lg shadow-amber-500/20">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span>全部工作項目循序</span>
+                  <span class="px-2 py-0.5 rounded-md bg-black/15">共 ${totalPro} 題</span>
+                </div>
+                <div class="text-sm sm:text-base font-extrabold">01→02→03→04 循序總練習 →</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. 功能 2：隨機模擬測驗（正式檢定規格） -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs">功能 2</span>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">隨機模擬測驗（正式檢定規格）</h2>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              隨機抽出 <strong class="text-slate-900 dark:text-white">80 題</strong>（專業 64 題 + 共同 16 題）• 限時 <strong class="text-amber-500">100 分鐘</strong> • <strong class="text-emerald-500">60 分及格</strong>，交卷後自動計分並檢視錯題詳解。
+            </p>
+            <!-- 可選抽題數切換 -->
+            <div class="grid grid-cols-3 gap-2">
+              ${[
+                { n: 20, label: '20 題快速' },
+                { n: 50, label: '50 題進階' },
+                { n: 80, label: '80 題正式規格' }
+              ].map(opt => {
+                const active = state.settings.mockCount === opt.n;
+                return `
+                  <button onclick="setMockCount(${opt.n})" class="tap-scale py-2 px-2 rounded-xl text-xs font-bold border ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-slate-50 dark:bg-darkbg/60 border-slate-200 dark:border-darkborder text-slate-600 dark:text-slate-400'
+                  }">
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button onclick="startMockExam()" class="tap-scale w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20">
+              開始模擬考 →
+            </button>
+          </section>
+
+          <!-- 4. 主要科目：06100 固定式起重機操作單一級 -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>🏗️</span>
+                <span>主要科目：06100 固定式起重機操作單一級</span>
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">隨機 20 題（每題 5 分）</span>
+            </div>
+            <div class="space-y-2.5">
+              ${PRO_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">${c.group}</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">收錄 ${cnt} / 公告 ${c.official} 題</span>
+                      </div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${c.code}：${c.name}</div>
+                    </div>
+                    <button onclick="startSingleSubjectQuiz('${k}')" class="tap-scale shrink-0 px-3.5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
+                      測驗20題 →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- 5. 共同科目：不分級學科題庫 -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>📚</span>
+                <span>共同科目：不分級學科題庫</span>
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">90006 ~ 90009</span>
+            </div>
+            <div class="space-y-2.5">
+              ${COMMON_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold">${c.code}</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">收錄 ${cnt} / ${c.official} 題</span>
+                      </div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${c.name}</div>
+                    </div>
+                    <button onclick="startSingleSubjectQuiz('${k}')" class="tap-scale shrink-0 px-3.5 py-2 rounded-full bg-slate-800 hover:bg-slate-700 dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold">
+                      測驗20題 →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- 6. 學習紀錄管理卡片 -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
+              <span>⚙️</span>
+              <span>學習紀錄管理</span>
+            </div>
+            <button onclick="confirmResetAllProgress()" class="tap-scale w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-red-400 font-bold text-xs flex items-center justify-center gap-2">
+              <span>🗑️</span>
+              <span>重設所有作答紀錄</span>
+            </button>
+          </section>
+
+          <!-- 7. 首頁底部說明區塊（僅首頁顯示） -->
+          <footer class="pt-4 pb-2 px-2 text-center space-y-2 border-t border-slate-200 dark:border-darkborder/80">
+            <div class="text-sm font-bold text-slate-900 dark:text-white">
+              06100 固定式起重機操作單一級 學科測驗工作台
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-400">
+              題庫更新或錯誤回報：<a href="mailto:joypark.s530@gmail.com" class="text-amber-600 dark:text-amber-400 hover:underline font-medium">joypark.s530@gmail.com</a>
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              ※ 本工具為非官方離線練習程式，資料彙整自網路資訊，僅供學習參考、不做任何營利使用；試題範圍、法規異動與評分標準，請以勞動部勞動力發展署技能檢定中心最新公告為準。
+            </p>
+          </footer>
+        </div>
+      `;
+    }
+
+    // ---------------- 題庫瀏覽渲染 ----------------
+    function renderBrowse() {
+      const kw = state.browse.keyword.trim().toLowerCase();
+      const filtered = state.questions.filter(q => {
+        const catOk = state.browse.cat === 'all' || q.cat === state.browse.cat;
+        const kwOk = !kw || q.q.toLowerCase().includes(kw) || q.opts.some(o => o.toLowerCase().includes(kw)) || (q.exp && q.exp.toLowerCase().includes(kw));
+        return catOk && kwOk;
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📖 題庫瀏覽（${filtered.length} 題）</h2>
+              <button onclick="state.browse.showAns=!state.browse.showAns; render()" class="tap-scale px-3 py-1.5 rounded-lg text-xs font-bold ${
+                state.browse.showAns ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+              }">
+                ${state.browse.showAns ? '👁️ 顯示正解' : '🙈 隱藏正解'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select onchange="state.browse.cat=this.value; render()" class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-200 dark:border-darkborder px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="all" ${state.browse.cat === 'all' ? 'selected' : ''}>全部科目（${state.questions.length} 題）</option>
+                ${Object.values(CATEGORIES).map(c => `
+                  <option value="${c.id}" ${state.browse.cat === c.id ? 'selected' : ''}>${c.code}：${c.name}（${getQuestionsByCat(c.id).length}）</option>
+                `).join('')}
+              </select>
+              <input type="text" value="${escapeHtml(state.browse.keyword)}" oninput="state.browse.keyword=this.value; render()" placeholder="🔍 搜尋題目關鍵字（如：鋼索、夾角、3公噸）..." class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-200 dark:border-darkborder px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="text-center py-12 text-sm text-slate-500 dark:text-slate-400">找不到符合條件的題目</div>
+            ` : filtered.map((q, idx) => {
+              const cat = CATEGORIES[q.cat];
+              const bm = isBookmarked(q.id);
+              return `
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                      ${cat.code} • ${cat.name}
+                    </span>
+                    <button onclick="toggleBookmark('${q.id}')" class="tap-scale text-lg leading-none" title="收藏此題">
+                      ${bm ? '⭐' : '☆'}
+                    </button>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                    ${idx + 1}. ${escapeHtml(q.q)}
+                  </div>
+                  <div class="space-y-1.5">
+                    ${q.opts.map((opt, oi) => {
+                      const isAns = state.browse.showAns && oi === q.ans;
+                      return `
+                        <div class="px-3 py-2 rounded-xl text-xs border ${
+                          isAns
+                            ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-bold'
+                            : 'bg-slate-50 dark:bg-darkbg/50 border-slate-200/70 dark:border-darkborder text-slate-700 dark:text-slate-300'
+                        }">
+                          ${OPT_LABELS[oi]} ${escapeHtml(opt)} ${isAns ? '✓' : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${state.browse.showAns && q.exp ? `
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(q.exp)}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 錯題 / 收藏渲染 ----------------
+    function renderReview() {
+      const wrongList = state.questions.filter(q => state.progress.wrongIds.includes(q.id));
+      const bmList = state.questions.filter(q => state.progress.bookmarks.includes(q.id));
+      const activeList = state.reviewTab === 'wrong' ? wrongList : bmList;
+
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-1.5 rounded-2xl">
+            <button onclick="state.reviewTab='wrong'; render()" class="tap-scale py-2.5 rounded-xl text-xs font-extrabold ${
+              state.reviewTab === 'wrong' ? 'bg-red-500 text-white shadow' : 'text-slate-600 dark:text-slate-400'
+            }">
+              錯題待複習（${wrongList.length}）
+            </button>
+            <button onclick="state.reviewTab='bookmark'; render()" class="tap-scale py-2.5 rounded-xl text-xs font-extrabold ${
+              state.reviewTab === 'bookmark' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-600 dark:text-slate-400'
+            }">
+              重點收藏題（${bmList.length}）
+            </button>
+          </div>
+
+          ${state.reviewTab === 'wrong' && wrongList.length > 0 ? `
+            <button onclick="startWrongReviewQuiz()" class="tap-scale w-full py-3.5 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-red-500/20">
+              🔥 開始錯題重練（共 ${wrongList.length} 題）→
+            </button>
+          ` : ''}
+
+          ${activeList.length === 0 ? `
+            <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-10 text-center space-y-2">
+              <div class="text-3xl">${state.reviewTab === 'wrong' ? '🎉' : '⭐'}</div>
+              <div class="text-sm font-bold text-slate-700 dark:text-slate-200">
+                ${state.reviewTab === 'wrong' ? '太棒了！目前沒有錯題待複習' : '目前尚未收藏任何重點題目'}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                ${state.reviewTab === 'wrong' ? '測驗中答錯的題目會自動收錄於此處' : '在測驗或題庫瀏覽中點擊星星即可加入收藏'}
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${activeList.map((q, idx) => {
+                const cat = CATEGORIES[q.cat];
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                        ${cat.code} • ${cat.name}
+                      </span>
+                      <button onclick="${state.reviewTab === 'wrong' ? `removeWrong('${q.id}')` : `toggleBookmark('${q.id}')`}" class="tap-scale px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-300">
+                        移除
+                      </button>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                      ${idx + 1}. ${escapeHtml(q.q)}
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      正解：${OPT_LABELS[q.ans]} ${escapeHtml(q.opts[q.ans])}
+                    </div>
+                    ${q.exp ? `
+                      <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(q.exp)}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function removeWrong(id) {
+      const idx = state.progress.wrongIds.indexOf(id);
+      if (idx >= 0) {
+        state.progress.wrongIds.splice(idx, 1);
+        saveProgress();
+        render();
+        showToast('已從錯題本移除');
+      }
+    }
+
+    // ---------------- 測驗進行畫面渲染 ----------------
+    function renderQuiz() {
+      const qz = state.quiz;
+      if (!qz) return '';
+      const idx = qz.currentIndex;
+      const total = qz.questions.length;
+      const qObj = qz.questions[idx];
+      const cat = CATEGORIES[qObj.cat];
+      const userAns = qz.answers[idx];
+      const isMock = qz.mode === 'mock';
+      const locked = !isMock && userAns !== null;
+      const bm = isBookmarked(qObj.id);
+
+      return `
+        <div class="space-y-4">
+          <!-- 測驗狀態列 -->
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="switchTab('home')" class="tap-scale px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                ← 返回
+              </button>
+              <div class="text-xs font-extrabold text-slate-800 dark:text-white truncate">${escapeHtml(qz.title)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-darkbg text-xs font-mono font-bold ${isMock && qz.timeLeft < 300 ? 'text-red-500' : 'text-amber-500'}">
+                  ⏱️ <span id="quiz-timer">${formatTime(isMock ? qz.timeLeft : qz.elapsed)}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-darkborder">
+              <span class="font-bold text-slate-600 dark:text-slate-300">
+                第 <strong class="text-amber-500 text-sm">${idx + 1}</strong> / ${total} 題
+              </span>
+              <div class="flex items-center gap-2">
+                ${!isMock ? `
+                  <span class="relative font-extrabold text-slate-800 dark:text-white">
+                    目前分數：<span class="${qz.score >= 60 ? 'text-emerald-500' : 'text-red-500'}">${qz.score}</span>
+                    ${qz.lastDeduction ? `<span class="animate-deduct ml-1 text-red-500 font-extrabold">${qz.lastDeduction}</span>` : ''}
+                  </span>
+                ` : `
+                  <span class="text-slate-500 dark:text-slate-400">已作答 ${qz.answers.filter(a => a !== null).length} / ${total}</span>
+                `}
+                <button onclick="openJumpModal()" class="tap-scale px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">
+                  跳題選單
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 題目卡片 -->
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                ${cat.code} • ${cat.name}
+              </span>
+              <button onclick="toggleBookmark('${qObj.id}')" class="tap-scale px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold ${bm ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'}">
+                ${bm ? '⭐ 已收藏' : '☆ 收藏'}
+              </button>
+            </div>
+
+            <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+              ${escapeHtml(qObj.q)}
+            </div>
+
+            <!-- 4 個選項 -->
+            <div class="space-y-2.5">
+              ${qObj.opts.map((opt, oi) => {
+                let cls = 'bg-slate-50 hover:bg-slate-100 dark:bg-darkbg/60 dark:hover:bg-slate-800 border-slate-200 dark:border-darkborder text-slate-800 dark:text-slate-200';
+                let mark = '';
+
+                if (isMock) {
+                  if (userAns === oi) {
+                    cls = 'bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300 font-bold';
+                    mark = '●';
+                  }
+                } else if (locked) {
+                  if (oi === qObj.ans) {
+                    cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold';
+                    mark = '✓';
+                  } else if (oi === userAns && userAns !== qObj.ans) {
+                    cls = 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-400 font-bold';
+                    mark = '✕';
+                  } else {
+                    cls = 'bg-slate-50/50 dark:bg-darkbg/30 border-slate-200/50 dark:border-darkborder/50 text-slate-400 dark:text-slate-500';
+                  }
+                }
+
+                return `
+                  <button onclick="selectOption(${oi})" ${locked ? 'disabled' : ''} class="tap-scale w-full text-left p-3.5 rounded-xl border-2 transition flex items-start justify-between gap-3 ${cls}">
+                    <span class="text-sm leading-relaxed">
+                      <span class="font-extrabold mr-1.5">${OPT_LABELS[oi]}</span>${escapeHtml(opt)}
+                    </span>
+                    ${mark ? `<span class="shrink-0 font-extrabold text-sm">${mark}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 順序/單科模式即時回饋解析 -->
+            ${locked ? `
+              <div class="p-3.5 rounded-xl border ${
+                userAns === qObj.ans
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300'
+              } space-y-1.5">
+                <div class="text-xs font-extrabold">
+                  ${userAns === qObj.ans ? '✅ 答對了！' : `❌ 答錯了！正確答案為 ${OPT_LABELS[qObj.ans]}（已自動加入錯題本）`}
+                </div>
+                <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>解析：</strong>${escapeHtml(qObj.exp || '暫無解析。')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 底部操作列（固定） -->
+          <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder safe-bottom-bar pt-2.5 px-3.5">
+            <div class="max-w-2xl mx-auto grid grid-cols-3 gap-2.5">
+              <button onclick="goQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''} class="tap-scale py-3 rounded-xl font-bold text-xs border border-slate-200 dark:border-darkborder ${
+                idx === 0 ? 'opacity-40 bg-slate-100 dark:bg-slate-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white'
+              }">
+                ← 上一題
+              </button>
+              <button onclick="confirmFinishQuiz()" class="tap-scale py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">
+                交卷結算
+              </button>
+              <button onclick="goQuestion(${idx + 1})" ${idx === total - 1 ? 'disabled' : ''} class="tap-scale py-3 rounded-xl font-bold text-xs ${
+                idx === total - 1 ? 'opacity-40 bg-slate-100 dark:bg-slate-800' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold'
+              }">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 測驗結果頁渲染 ----------------
+    function renderResult() {
+      const qz = state.quiz;
+      if (!qz || !qz.result) return '';
+      const r = qz.result;
+
+      const list = qz.questions.map((qObj, i) => ({
+        qObj,
+        i,
+        userAns: qz.answers[i],
+        isCorrect: qz.answers[i] === qObj.ans
+      })).filter(item => state.resultFilter === 'all' || !item.isCorrect);
+
+      return `
+        <div class="space-y-4">
+          <!-- 成績總覽卡 -->
+          <div class="bg-white dark:bg-darkcard border-2 ${r.passed ? 'border-emerald-500/60' : 'border-red-500/60'} rounded-2xl p-5 text-center space-y-4 shadow-md">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
+              r.passed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-600 dark:text-red-400'
+            }">
+              ${r.passed ? '🎉 恭喜及格（達 60 分標準）' : '💪 尚未及格（未達 60 分）'}
+            </div>
+            ${r.autoTimeout ? `<div class="text-xs text-red-500 font-bold">⏰ 測驗時間已到，系統已自動交卷</div>` : ''}
+
+            <div>
+              <div class="text-5xl font-black ${r.passed ? 'text-emerald-500' : 'text-red-500'}">${r.finalScore}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">總分（滿分 100 分）</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-emerald-500 text-base">${r.correctCount}</div>
+                <div class="text-slate-500 dark:text-slate-400">答對題數</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-red-500 text-base">${r.wrongCount}</div>
+                <div class="text-slate-500 dark:text-slate-400">答錯/未答</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-amber-500 text-base">${r.proScore}</div>
+                <div class="text-slate-500 dark:text-slate-400">專業(${r.proCorrect}/${r.proTotal})</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-sky-500 text-base">${r.commonScore}</div>
+                <div class="text-slate-500 dark:text-slate-400">共同(${r.commonCorrect}/${r.commonTotal})</div>
+              </div>
+            </div>
+
+            <button onclick="state.quiz=null; switchTab('home')" class="tap-scale w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+              返回測驗首頁
+            </button>
+          </div>
+
+          <!-- 詳解篩選切換 -->
+          <div class="grid grid-cols-2 gap-2 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-1.5 rounded-2xl">
+            <button onclick="state.resultFilter='all'; render()" class="tap-scale py-2 rounded-xl text-xs font-extrabold ${
+              state.resultFilter === 'all' ? 'bg-amber-500 text-slate-950' : 'text-slate-600 dark:text-slate-400'
+            }">
+              全部題目（${qz.questions.length}）
+            </button>
+            <button onclick="state.resultFilter='wrong'; render()" class="tap-scale py-2 rounded-xl text-xs font-extrabold ${
+              state.resultFilter === 'wrong' ? 'bg-red-500 text-white' : 'text-slate-600 dark:text-slate-400'
+            }">
+              僅看錯題詳解（${r.wrongCount}）
+            </button>
+          </div>
+
+          <!-- 題目詳解列表 -->
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-8 text-center text-sm font-bold text-emerald-500">
+                🎉 完美全對！沒有錯題
+              </div>
+            ` : list.map(({ qObj, i, userAns, isCorrect }) => {
+              const cat = CATEGORIES[qObj.cat];
+              return `
+                <div class="bg-white dark:bg-darkcard border ${isCorrect ? 'border-emerald-500/30' : 'border-red-500/40'} rounded-2xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-500 dark:text-slate-400">第 ${i + 1} 題 • ${cat.name}</span>
+                    <span class="font-extrabold ${isCorrect ? 'text-emerald-500' : 'text-red-500'}">
+                      ${isCorrect ? '✓ 答對' : (userAns === null ? '✕ 未作答' : '✕ 答錯')}
+                    </span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(qObj.q)}</div>
+                  <div class="text-xs space-y-1">
+                    ${!isCorrect && userAns !== null ? `<div class="text-red-500 font-bold">您的答案：${OPT_LABELS[userAns]} ${escapeHtml(qObj.opts[userAns])}</div>` : ''}
+                    <div class="text-emerald-600 dark:text-emerald-400 font-bold">正確答案：${OPT_LABELS[qObj.ans]} ${escapeHtml(qObj.opts[qObj.ans])}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(qObj.exp || '暫無解析。')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       13. 初始化啟動
+    ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+      tryAutoFetchExternalBank();
+    });
+  </script>
+</body>
+</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="06100起重機測驗" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>06100 固定式起重機操作單一級與共同科目學科測驗 APP</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            darkbg: '#0b1120',
+            darkcard: '#131c31',
+            darkborder: '#1e293b',
+            brand: '#f59e0b',
+            emeraldBtn: '#10b981',
+            danger: '#ef4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 確保頂部與底部固定列不遮擋內容 */
+    .safe-top-bar {
+      padding-top: calc(0.65rem + var(--sat));
+    }
+    .safe-bottom-bar {
+      padding-bottom: calc(0.5rem + var(--sab));
+    }
+    .main-content-pad {
+      padding-top: calc(4.8rem + var(--sat));
+      padding-bottom: calc(5.8rem + var(--sab));
+    }
+    .quiz-content-pad {
+      padding-top: calc(4.8rem + var(--sat));
+      padding-bottom: calc(6.5rem + var(--sab));
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* 按鈕微動畫 */
+    .tap-scale {
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+
+    /* 扣分浮動動畫 */
+    @keyframes popFade {
+      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(0) scale(1.05); }
+      80% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    }
+    .animate-deduct {
+      animation: popFade 1.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-darkbg dark:text-slate-100 font-sans antialiased selection:bg-amber-500/30">
+
+  <!-- ==================== 頂部導覽列（固定） ==================== -->
+  <header id="top-header" class="fixed top-0 left-0 right-0 z-40 safe-top-bar pb-2.5 px-3 sm:px-5 bg-white/90 dark:bg-darkbg/95 backdrop-blur-md border-b border-slate-200 dark:border-darkborder shadow-sm">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <!-- 左側標題 -->
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="switchTab('home')">
+        <div class="shrink-0 w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shadow-md shadow-amber-500/20">
+          06100
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate text-slate-900 dark:text-white leading-tight">
+            固定式起重機操作單一級
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
+            116年報檢適用
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openAdminModal()" class="tap-scale px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+          <span>🔒</span>
+          <span>管理</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" aria-label="音效開關" title="音效提示開關" class="tap-scale w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder flex items-center justify-center text-base">
+          🔊
+        </button>
+
+        <button id="btn-theme" onclick="toggleTheme()" aria-label="日夜間模式切換" title="日/夜間模式切換" class="tap-scale w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder flex items-center justify-center text-base">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容容器 ==================== -->
+  <main id="app-main" class="max-w-2xl mx-auto px-3.5 sm:px-5 main-content-pad">
+    <!-- 動態渲染：首頁 / 題庫瀏覽 / 錯題收藏 / 測驗進行 / 測驗結果 -->
+  </main>
+
+  <!-- ==================== 底部三欄導覽列（固定，測驗中隱藏） ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder safe-bottom-bar pt-1.5 px-2">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 gap-1">
+      <button id="nav-home" onclick="switchTab('home')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-500">
+        <span class="text-xl leading-none mb-1">🏗️</span>
+        <span class="text-[11px] font-bold">測驗首頁</span>
+      </button>
+      <button id="nav-browse" onclick="switchTab('browse')" class="tap-scale flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <span class="text-xl leading-none mb-1">📖</span>
+        <span class="text-[11px] font-bold">題庫瀏覽</span>
+      </button>
+      <button id="nav-review" onclick="switchTab('review')" class="tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400">
+        <span class="text-xl leading-none mb-1">📝</span>
+        <span class="text-[11px] font-bold">錯題/收藏</span>
+        <span id="nav-wrong-badge" class="hidden absolute top-1 right-1/4 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 管理後台彈窗 ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-darkborder">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚙️</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">題庫管理與匯入/匯出</h2>
+        </div>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <!-- 題庫統計 -->
+        <div class="bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-700 dark:text-slate-200">目前題庫各分類收錄統計</span>
+            <span id="admin-total-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">共 80 題</span>
+          </div>
+          <div id="admin-stats-grid" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <!-- 自動讀取提示 -->
+        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+          💡 <strong>擴充說明：</strong>本程式會自動儲存您匯入的題庫至瀏覽器離線空間（localStorage）。若部署於網頁伺服器，亦支援自動讀取同目錄下的 <code class="px-1 py-0.5 rounded bg-blue-500/20 font-mono">questions.json</code>。
+        </div>
+
+        <!-- 上傳 JSON 檔案 -->
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">1. 上傳 JSON 題庫檔案</label>
+          <input id="json-file-input" type="file" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="block w-full text-xs text-slate-500 dark:text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer" />
+        </div>
+
+        <!-- 貼上 JSON 文字 -->
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-700 dark:text-slate-200">2. 或直接貼上 JSON 題庫內容</label>
+          <textarea id="json-paste-input" rows="4" placeholder='[{"id":"w01_99","cat":"w01","q":"題目內容...","opts":["選項1","選項2","選項3","選項4"],"ans":0,"exp":"解析內容..."}]' class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-300 dark:border-darkborder p-3 text-xs font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          <button onclick="importFromTextarea()" class="tap-scale w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+            匯入貼上的 JSON 題庫
+          </button>
+        </div>
+
+        <!-- 工具按鈕 -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="downloadJsonTemplate()" class="tap-scale py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-darkborder font-bold text-xs text-slate-700 dark:text-slate-200">
+            📥 下載 JSON 題庫範本
+          </button>
+          <button onclick="confirmRestoreDefaultBank()" class="tap-scale py-2.5 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 font-bold text-xs text-red-600 dark:text-red-400">
+            🔄 恢復預設內建題庫
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 跳題選單彈窗 ==================== -->
+  <div id="jump-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 dark:border-darkborder">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">快速跳題選單</h3>
+        <button onclick="closeJumpModal()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-50 dark:bg-darkbg/60 border-b border-slate-200 dark:border-darkborder flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-500 inline-block"></i>答對/已作答</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-red-500 inline-block"></i>答錯</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-300 dark:bg-slate-700 inline-block"></i>未作答</span>
+        <span class="flex items-center gap-1"><i class="w-3 h-3 rounded border-2 border-amber-400 inline-block"></i>收藏</span>
+      </div>
+      <div id="jump-grid" class="p-4 overflow-y-auto grid grid-cols-5 sm:grid-cols-6 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 通用確認彈窗（取代 confirm/alert） ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white">確認操作</h3>
+      <p id="confirm-msg" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button onclick="closeConfirmModal()" class="tap-scale px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">取消</button>
+        <button id="confirm-ok-btn" class="tap-scale px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 輕量提示 Toast ==================== -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-msg" class="px-4 py-2.5 rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl border border-slate-700/50 dark:border-slate-200 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 科目分類定義與公告題數設定
+    ========================================================================== */
+    const CATEGORIES = {
+      w01: { id: 'w01', code: '工作項目 01', group: '第 1 題組', name: '作業之準備與檢點', official: 267, type: 'pro' },
+      w02: { id: 'w02', code: '工作項目 02', group: '第 2 題組', name: '吊掛、操作與指揮', official: 224, type: 'pro' },
+      w03: { id: 'w03', code: '工作項目 03', group: '第 3 題組', name: '安全措施', official: 76, type: 'pro' },
+      w04: { id: 'w04', code: '工作項目 04', group: '第 4 題組', name: '安全衛生法規', official: 33, type: 'pro' },
+      c90006: { id: 'c90006', code: '共同科目 90006', group: '90006', name: '職業安全衛生', official: 100, type: 'common' },
+      c90007: { id: 'c90007', code: '共同科目 90007', group: '90007', name: '工作倫理與職業道德', official: 100, type: 'common' },
+      c90008: { id: 'c90008', code: '共同科目 90008', group: '90008', name: '環境保護', official: 100, type: 'common' },
+      c90009: { id: 'c90009', code: '共同科目 90009', group: '90009', name: '節能減碳', official: 100, type: 'common' }
+    };
+
+    const PRO_KEYS = ['w01', 'w02', 'w03', 'w04'];
+    const COMMON_KEYS = ['c90006', 'c90007', 'c90008', 'c90009'];
+    const OPT_LABELS = ['①', '②', '③', '④'];
+
+    /* ==========================================================================
+       2. 內建 80 題精選真實考題（06100 固定式起重機單一級 + 90006~90009）
+    ========================================================================== */
+    const DEFAULT_QUESTIONS = [
+      // ---------------- w01：作業之準備與檢點（16題） ----------------
+      {
+        id: 'w01_01', cat: 'w01',
+        q: '測量鋼索之直徑時，應使用下列何種量具最為準確？',
+        opts: ['游標卡尺', '捲尺', '木尺', '線規'],
+        ans: 0,
+        exp: '測量鋼索直徑應使用游標卡尺，且應測量鋼索外接圓之最大直徑。'
+      },
+      {
+        id: 'w01_02', cat: 'w01',
+        q: '固定式起重機鋼索一撚間有百分之幾以上素線截斷者，不得使用？',
+        opts: ['5%', '7%', '10%', '15%'],
+        ans: 2,
+        exp: '依起重升降機具安全規則規定，鋼索一撚間有 10% 以上素線截斷者不得使用。'
+      },
+      {
+        id: 'w01_03', cat: 'w01',
+        q: '鋼索直徑減少達公稱直徑百分之幾以上者，即不得繼續使用？',
+        opts: ['3%', '5%', '7%', '10%'],
+        ans: 2,
+        exp: '鋼索直徑減少達公稱直徑 7% 以上者，強度顯著下降，依法不得使用。'
+      },
+      {
+        id: 'w01_04', cat: 'w01',
+        q: '固定式起重機之過捲預防裝置，其捲揚用鋼索捲上至吊鉤上部與捲胴等之下端距離至少應保持多少公分以上？（直動式除外）',
+        opts: ['5 公分', '15 公分', '25 公分', '50 公分'],
+        ans: 2,
+        exp: '一般過捲預防裝置應保持 25 公分以上之距離（直動式則為 5 公分以上）。'
+      },
+      {
+        id: 'w01_05', cat: 'w01',
+        q: '設置於室外之架空起重機，為防止強風吹襲造成逸走，應設置下列何種裝置？',
+        opts: ['過捲預防裝置', '防逸走裝置（如軌道夾或插銷）', '過負荷預防裝置', '緩衝器'],
+        ans: 1,
+        exp: '室外起重機作業結束或遇強風時，應確實固定防逸走裝置（軌道夾、插銷等）以防逸走翻覆。'
+      },
+      {
+        id: 'w01_06', cat: 'w01',
+        q: '為防止吊掛用具由吊鉤脫落，吊鉤上必須裝設何種安全裝置？',
+        opts: ['防滑舌片', '緩衝彈簧', '限位開關', '警報器'],
+        ans: 0,
+        exp: '吊鉤必須裝設防滑舌片（安全扣），防止吊索或吊環意外脫出。'
+      },
+      {
+        id: 'w01_07', cat: 'w01',
+        q: '架空起重機之桁架承受額定荷重時，其容許撓度通常不得超過跨距的多少？',
+        opts: ['1/100', '1/300', '1/800', '1/2000'],
+        ans: 2,
+        exp: '一般架空起重機桁架在額定荷重下，撓度應在跨距之 1/800 以內，以確保結構剛性與運行平穩。'
+      },
+      {
+        id: 'w01_08', cat: 'w01',
+        q: '固定式起重機捲揚機構的主要組成元件，不包含下列何者？',
+        opts: ['電動機與減速機', '捲胴與制動器', '集電裝置', '鋼索與吊鉤'],
+        ans: 2,
+        exp: '集電裝置屬於供電系統，非捲揚機構本身之傳動組件。'
+      },
+      {
+        id: 'w01_09', cat: 'w01',
+        q: '每日作業前檢點起重機制動器（煞車）時，下列何者為正確之檢查方式？',
+        opts: ['直接吊起最大額定荷重測試', '無負荷試運轉確認動作確實，再以輕負荷確認煞車效能', '只需目視外觀無生鏽即可', '每週檢查一次即可'],
+        ans: 1,
+        exp: '每日作業前應先空載測試各機構與制動器，並以輕微起吊確認煞車無滑動。'
+      },
+      {
+        id: 'w01_10', cat: 'w01',
+        q: '鋼索發生下列何種情形時，仍可繼續使用？',
+        opts: ['已扭結者', '顯著變形或腐蝕者', '表面沾有適量潤滑油者', '一撚間素線斷裂達 12% 者'],
+        ans: 2,
+        exp: '鋼索適當塗抹專用潤滑油可防鏽並減少磨損；扭結、顯著腐蝕或斷線超標均禁止使用。'
+      },
+      {
+        id: 'w01_11', cat: 'w01',
+        q: '固定式起重機之軌道兩端應設置何種裝置，以防止起重機衝出軌道？',
+        opts: ['止檔器（軌道末端阻擋裝置）及緩衝器', '防滑舌片', '過負荷警報器', '風速計'],
+        ans: 0,
+        exp: '軌道兩端必須設有止檔器及緩衝器，吸收撞擊能量並防止出軌墜落。'
+      },
+      {
+        id: 'w01_12', cat: 'w01',
+        q: '檢點起重機吊鉤時，發現吊鉤開口寬度較原尺寸增加多少以上，應立即更換？',
+        opts: ['1%', '3%', '5%（依各廠規範通常 5%~10% 即需報廢）', '30%'],
+        ans: 2,
+        exp: '吊鉤開口變形增大（一般超過原尺寸 5% 以上或依製造廠標準）代表已過載塑性變形，不得再使用。'
+      },
+      {
+        id: 'w01_13', cat: 'w01',
+        q: '架空起重機之集電器（集電刷）檢點重點不包含下列何項？',
+        opts: ['集電刷磨耗情形', '與導電軌接觸是否良好有無火花', '彈簧張力是否適當', '捲胴溝槽深度'],
+        ans: 3,
+        exp: '捲胴溝槽深度屬於捲揚機構檢點項目，與集電器無關。'
+      },
+      {
+        id: 'w01_14', cat: 'w01',
+        q: '鋼索規格標示為「6×24」，其中數字「6」代表何種意義？',
+        opts: ['鋼索直徑 6mm', '鋼索由 6 股（撚）組成', '每股有 6 條素線', '安全係數為 6'],
+        ans: 1,
+        exp: '6×24 表示該鋼索由 6 股（撚）組成，每股由 24 條素線撚成。'
+      },
+      {
+        id: 'w01_15', cat: 'w01',
+        q: '固定式起重機之電磁制動器在電源切斷時，應處於何種狀態？',
+        opts: ['放鬆狀態', '制動（煞緊）狀態', '半滑動狀態', '視操作桿位置而定'],
+        ans: 1,
+        exp: '為確保停電時吊掛物不致墜落，電磁制動器必須採「斷電煞緊（常閉式）」設計。'
+      },
+      {
+        id: 'w01_16', cat: 'w01',
+        q: '操作前檢點確認按鈕開關箱（懸垂式開關）時，下列何者錯誤？',
+        opts: ['確認各方向標示清晰', '確認緊急停止按鈕功能正常', '電線外皮破損可用一般膠帶隨意纏繞繼續使用', '確認按鈕回彈順暢無卡滯'],
+        ans: 2,
+        exp: '控制電纜絕緣破損易造成感電或誤動作，應立即停用並請專業電氣人員更換修復。'
+      },
+
+      // ---------------- w02：吊掛、操作與指揮（16題） ----------------
+      {
+        id: 'w02_01', cat: 'w02',
+        q: '使用兩條吊索起吊荷物時，兩條吊索間之夾角原則上應保持在幾度以內最為安全？',
+        opts: ['30 度以內', '60 度以內', '90 度以內', '120 度以內'],
+        ans: 1,
+        exp: '吊索夾角越大，每條吊索承受的張力呈倍數增加，實務上安全夾角原則應控制在 60 度以內。'
+      },
+      {
+        id: 'w02_02', cat: 'w02',
+        q: '兩條等長吊索起吊 10 公噸重物，當吊索夾角為 120 度時，每條吊索所承受之張力約為多少公噸？',
+        opts: ['5 公噸', '5.77 公噸', '7.07 公噸', '10 公噸'],
+        ans: 3,
+        exp: '當夾角為 120 度時，cos(60°)=0.5，每條張力 T = W / (2 × 0.5) = W = 10 公噸，張力等於總重！'
+      },
+      {
+        id: 'w02_03', cat: 'w02',
+        q: '捲揚用鋼索當吊鉤降至最低位置時，捲胴上至少應保留幾圈以上之鋼索？',
+        opts: ['1 圈', '2 圈以上', '5 圈以上', '0 圈，靠末端夾頭固定即可'],
+        ans: 1,
+        exp: '法規規定吊鉤降至最低點時，捲胴上至少須留有 2 圈以上鋼索，以確保摩擦力並防止末端脫落。'
+      },
+      {
+        id: 'w02_04', cat: 'w02',
+        q: '吊掛用鋼索之安全係數，依法規定不得小於多少？',
+        opts: ['3', '4', '5', '6'],
+        ans: 3,
+        exp: '依起重升降機具安全規則規定，吊掛用鋼索之安全係數應在 6 以上。'
+      },
+      {
+        id: 'w02_05', cat: 'w02',
+        q: '起吊重物時，吊鉤應對準荷物的何處，以避免起吊瞬間產生擺動？',
+        opts: ['幾何中心', '重心正上方', '最輕的一端', '任意位置皆可'],
+        ans: 1,
+        exp: '吊鉤必須精確對準荷物重心正上方垂直起吊，才能避免離地時產生危險擺動或傾倒。'
+      },
+      {
+        id: 'w02_06', cat: 'w02',
+        q: '操作起重機起吊荷物離地約 10~20 公分時，應採取何種動作？',
+        opts: ['立即全速上升', '暫停確認煞車、平衡及吊掛穩固無誤後再行起吊', '直接橫行移動', '快速上下晃動測試'],
+        ans: 1,
+        exp: '起吊離地 10~20 公分時應「一時停止（試吊）」，確認煞車效能、重心平衡及吊索無異常後再作業。'
+      },
+      {
+        id: 'w02_07', cat: 'w02',
+        q: '起重機操作中，以短時間斷續通電方式微調荷物位置的操作稱為？',
+        opts: ['急停操作', '逆轉煞車', '寸動操作', '自由落體'],
+        ans: 2,
+        exp: '寸動操作（Inching）用於精確對位，但應避免過於頻繁以免燒毀馬達或接觸器。'
+      },
+      {
+        id: 'w02_08', cat: 'w02',
+        q: '起重機指揮手勢中，「雙手平伸掌心向下，左右水平擺動」通常代表何種信號？',
+        opts: ['捲上', '捲下', '緊急停止', '緩慢移動'],
+        ans: 2,
+        exp: '雙手平伸左右快速擺動（或交叉擺動）為緊急停止信號，操作人員見狀須立即停止所有動作。'
+      },
+      {
+        id: 'w02_09', cat: 'w02',
+        q: '當兩台固定式起重機同時聯吊（共吊）同一件超重或超長荷物時，下列何者最重要？',
+        opts: ['各自依經驗操作即可', '指定單一指揮人員統一指揮，並確保兩機荷重均不超過額定荷重', '速度越快越好', '不需考慮重心偏移'],
+        ans: 1,
+        exp: '雙機聯吊風險極高，必須由單一專責指揮人員統一指揮，保持同步並嚴格計算各機分配荷重。'
+      },
+      {
+        id: 'w02_10', cat: 'w02',
+        q: '操作起重機時，嚴禁利用何種方式強行拉動地面上的重物？',
+        opts: ['垂直起吊', '斜吊或拖拉', '使用專用吊樑', '確認重心後起吊'],
+        ans: 1,
+        exp: '嚴禁斜吊或拖拉重物，否則易造成鋼索脫槽、桁架受側向力損壞及重物擺動撞擊人員。'
+      },
+      {
+        id: 'w02_11', cat: 'w02',
+        q: '吊掛具有銳利邊角之鋼板或型鋼時，應採取何種保護措施？',
+        opts: ['直接以鋼索緊勒', '於邊角處加墊護角（如木塊、橡膠墊或專用護套）', '增加起吊速度', '改用細鋼索'],
+        ans: 1,
+        exp: '銳利邊角極易割斷或折損鋼索與纖維吊帶，必須加墊護角保護吊具。'
+      },
+      {
+        id: 'w02_12', cat: 'w02',
+        q: '關於起重機「消擺（止擺）」操作技巧，下列敘述何者正確？',
+        opts: ['反方向急速啟動', '當荷物擺至最高點準備回擺瞬間，朝荷物擺動方向順勢追車', '不斷按緊急停止', '將荷物直接撞向牆壁停止'],
+        ans: 1,
+        exp: '順勢追車（朝擺動方向適度加速跟上）可使吊索恢復垂直，有效消除荷物擺動。'
+      },
+      {
+        id: 'w02_13', cat: 'w02',
+        q: '使用吊鉤起吊時，若現場有多人同時發出不同指揮信號，操作人員應如何處置？',
+        opts: ['聽從職位最高者', '立即停止操作，僅聽從指定之專責指揮人員信號（但任何人發出緊急停止均應照辦）', '依自己判斷繼續操作', '聽從距離最近者'],
+        ans: 1,
+        exp: '操作人員應只接受指定指揮者的指令；惟「緊急停止」信號無論由何人發出均須立即執行。'
+      },
+      {
+        id: 'w02_14', cat: 'w02',
+        q: '將鋼索直接掛於吊鉤鉤尖（鉤嘴）處起吊，會造成何種危險？',
+        opts: ['增加吊升高度', '吊鉤承受異常彎矩導致變形斷裂或吊索滑脫', '減少鋼索磨損', '無任何影響'],
+        ans: 1,
+        exp: '吊索必須確實掛於吊鉤中心鞍部，掛於鉤尖會使吊鉤受力不均而撐開斷裂或滑脫。'
+      },
+      {
+        id: 'w02_15', cat: 'w02',
+        q: '關於起重機「額定荷重」之定義，下列何者正確？',
+        opts: ['吊升荷重加上吊鉤重量', '吊升荷重扣除吊鉤、抓斗等吊具之重量後所得之荷重', '起重機本身之總重量', '鋼索破斷荷重'],
+        ans: 1,
+        exp: '額定荷重 = 吊升荷重 − 吊具（吊鉤、抓斗、電磁鐵等）之重量，即實際可吊起荷物的最大重量。'
+      },
+      {
+        id: 'w02_16', cat: 'w02',
+        q: '起重機吊運荷物行進時，荷物底部距離地面障礙物或機台，一般應保持在何種高度為宜？',
+        opts: ['貼著地面拖行', '高出障礙物約 0.5 公尺以上之安全高度', '一定要升至過捲極限位置', '越高越好'],
+        ans: 1,
+        exp: '吊運時應高出沿途障礙物約 0.5 公尺以上，並避免無謂升至過高處以降低墜落與擺動風險。'
+      },
+
+      // ---------------- w03：安全措施（12題） ----------------
+      {
+        id: 'w03_01', cat: 'w03',
+        q: '室外固定式起重機遇強風來襲，每秒風速達多少公尺以上時，應立即停止作業？',
+        opts: ['每秒 5 公尺以上', '每秒 10 公尺以上', '每秒 20 公尺以上', '每秒 30 公尺以上'],
+        ans: 1,
+        exp: '依起重升降機具安全規則，強風（10 分鐘平均風速達每秒 10 公尺以上）致有危險之虞時，應停止作業。'
+      },
+      {
+        id: 'w03_02', cat: 'w03',
+        q: '起重機吊運荷物通過作業場所時，對於荷物下方之人員管制，下列何者正確？',
+        opts: ['戴安全帽即可在下方通行', '嚴禁任何人員進入吊舉物下方', '只要快速跑過即可', '荷物低於 1 公噸即可通行'],
+        ans: 1,
+        exp: '吊舉物下方隨時有鋼索斷裂或荷物滑落風險，依法嚴禁人員進入吊舉物下方。'
+      },
+      {
+        id: 'w03_03', cat: 'w03',
+        q: '為防止固定式起重機發生漏電感電事故，起重機本體及軌道應設置何種安全設施？',
+        opts: ['避雷針即可', '完善之設備接地及漏電斷路器', '塗上厚油漆', '鋪設木板'],
+        ans: 1,
+        exp: '良好接地可將漏電電流導入大地，搭配漏電斷路器可即時切斷電源，防止感電災害。'
+      },
+      {
+        id: 'w03_04', cat: 'w03',
+        q: '起重機作業接近高壓架空電線時，為防止感電災害，最首要的安全措施為何？',
+        opts: ['戴棉紗手套操作', '保持法定安全距離、裝設絕緣防護管或請電力公司停電，並指派專人監視', '加快作業速度迅速通過', '用竹竿將電線撥開'],
+        ans: 1,
+        exp: '接近高壓電線易發生電弧放電感電，必須保持安全距離、停電或裝設絕緣防護並設專人監視。'
+      },
+      {
+        id: 'w03_05', cat: 'w03',
+        q: '起重機運轉中突然發生停電時，操作人員應立即採取何種處置？',
+        opts: ['直接離開駕駛室休息', '將所有控制開關歸零（OFF），並切斷主電源開關，管制下方區域', '用手動強行放鬆煞車讓荷物掉下', '反覆按壓啟動鈕'],
+        ans: 1,
+        exp: '停電時應立即將控制器歸零並切斷主電源，防止復電瞬間突然啟動造成意外，同時管制荷物下方。'
+      },
+      {
+        id: 'w03_06', cat: 'w03',
+        q: '起重機進行維修、檢點或保養作業時，應於主電源開關處採取何種措施？',
+        opts: ['口頭通知同事即可', '切斷電源、上鎖並懸掛「檢修中禁止送電」標示牌', '只關閉控制開關不關主電源', '派一人站在旁邊看即可'],
+        ans: 1,
+        exp: '確實執行「上鎖掛牌（LOTO）」程序，可避免他人誤送電導致捲夾或感電重傷。'
+      },
+      {
+        id: 'w03_07', cat: 'w03',
+        q: '作業完畢離開起重機操作位置時，吊鉤應停放於何處最為安全？',
+        opts: ['懸吊著重物停在半空中', '卸下吊物，將吊鉤升至不妨礙人車通行之適當高度（勿觸及過捲開關）', '將吊鉤直接放倒在地面上', '隨意停放即可'],
+        ans: 1,
+        exp: '作業結束不得懸留重物，應將空鉤升至安全高度並停妥於指定停放位置，切斷主電源。'
+      },
+      {
+        id: 'w03_08', cat: 'w03',
+        q: '操作人員於高處駕駛室上下梯子時，應遵守何種安全守則？',
+        opts: ['單手拿工具快速爬上', '面向梯子，保持手腳三點接觸，不得手持物品攀爬', '背向梯子滑下', '直接跳下'],
+        ans: 1,
+        exp: '上下直梯應面向梯子並保持「三點接觸」（兩手一腳或兩腳一手），工具應以工具袋或繩索吊運。'
+      },
+      {
+        id: 'w03_09', cat: 'w03',
+        q: '為防止起重機發生過載翻覆或結構破壞，機具上應裝置何種安全設備？',
+        opts: ['過負荷預防裝置（過載限制器）', '倒車雷達', '方向燈', '冷氣機'],
+        ans: 0,
+        exp: '過負荷預防裝置可在吊重超過額定荷重時發出警報並切斷捲上電源，防止超載災害。'
+      },
+      {
+        id: 'w03_10', cat: 'w03',
+        q: '起重機運轉時若發現異常聲響、劇烈震動或焦臭味，應如何處理？',
+        opts: ['繼續做完這趟再說', '立即安全放下荷物、停止運轉並切斷電源，通知維修人員檢修', '加大馬力衝過去', '噴水降溫'],
+        ans: 1,
+        exp: '異常聲響與焦味通常是軸承損壞、煞車咬死或馬達過載短路前兆，應立即安全停機檢修。'
+      },
+      {
+        id: 'w03_11', cat: 'w03',
+        q: '起重機操作室（駕駛室）內應配備下列何種消防設備，以應對電氣火災？',
+        opts: ['水桶', '乾粉或二氧化碳滅火器', '泡沫滅火器', '沙包'],
+        ans: 1,
+        exp: '電氣火災（C 類火災）須使用不導電之二氧化碳或 ABC 乾粉滅火器，嚴禁用水或泡沫滅火。'
+      },
+      {
+        id: 'w03_12', cat: 'w03',
+        q: '使用固定式起重機從事吊掛作業時，嚴禁下列何種行為？',
+        opts: ['使用合格吊索', '以起重機吊運人員（搭乘設備例外且符合法規者除外）', '確認指揮手勢', '作業前實施檢點'],
+        ans: 1,
+        exp: '起重機原則上嚴禁乘載或吊升勞工，避免發生墜落重大職災。'
+      },
+
+      // ---------------- w04：安全衛生法規（12題） ----------------
+      {
+        id: 'w04_01', cat: 'w04',
+        q: '吊升荷重在多少公噸以上之固定式起重機，屬於職業安全衛生法所稱之「危險性機械」？',
+        opts: ['1 公噸以上', '3 公噸以上', '5 公噸以上', '10 公噸以上'],
+        ans: 1,
+        exp: '依職業安全衛生法施行細則規定，吊升荷重在 3 公噸以上之固定式起重機為危險性機械。'
+      },
+      {
+        id: 'w04_02', cat: 'w04',
+        q: '操作吊升荷重在 3 公噸以上之固定式起重機，操作人員必須具備下列何種資格？',
+        opts: ['普通小型車駕照', '固定式起重機操作單一級技術士證（或經訓練期滿測驗合格之法定資格）', '堆高機操作技術士證', '無須任何證照'],
+        ans: 1,
+        exp: '操作 3 公噸以上固定式起重機須具備該職類單一級技術士證（或早期受訓合格證書）。'
+      },
+      {
+        id: 'w04_03', cat: 'w04',
+        q: '操作吊升荷重在 0.5 公噸以上未滿 3 公噸之固定式起重機，操作人員須接受何種訓練？',
+        opts: ['一般安全衛生教育訓練即可', '特殊作業安全衛生教育訓練（固定式起重機操作人員）', '不須訓練', '僅需口頭指導'],
+        ans: 1,
+        exp: '吊升荷重未滿 3 公噸之固定式起重機操作人員，依法應接受特殊作業安全衛生教育訓練合格。'
+      },
+      {
+        id: 'w04_04', cat: 'w04',
+        q: '吊升荷重 3 公噸以上之固定式起重機設置完成後，非經檢查機構實施何種檢查合格，不得使用？',
+        opts: ['竣工檢查', '內部檢查', '重新檢查', '變更檢查'],
+        ans: 0,
+        exp: '危險性機械設置完成後，須經代行檢查機構實施「竣工檢查」合格並取得檢查合格證，始得使用。'
+      },
+      {
+        id: 'w04_05', cat: 'w04',
+        q: '固定式起重機之檢查合格證有效期限最長為幾年？',
+        opts: ['1 年', '2 年', '3 年', '5 年'],
+        ans: 1,
+        exp: '依危險性機械及設備安全檢查規則，固定式起重機檢查合格證有效期限最長為 2 年。'
+      },
+      {
+        id: 'w04_06', cat: 'w04',
+        q: '雇主對固定式起重機應多久實施一次整體定期檢查（含荷重試驗）？',
+        opts: ['每週一次', '每月一次', '每半年一次', '每年一次'],
+        ans: 3,
+        exp: '依職業安全衛生管理辦法，固定式起重機應「每年」就整體定期實施檢查一次，並「每月」就過捲預防裝置等重要項目定期檢查一次。'
+      },
+      {
+        id: 'w04_07', cat: 'w04',
+        q: '雇主依規定實施之固定式起重機定期檢查紀錄，應至少保存幾年？',
+        opts: ['1 年', '2 年', '3 年', '5 年'],
+        ans: 2,
+        exp: '依職業安全衛生管理辦法規定，定期檢查及重點檢查紀錄應保存 3 年。'
+      },
+      {
+        id: 'w04_08', cat: 'w04',
+        q: '使用吊升荷重 3 公噸以上之固定式起重機從事吊掛作業，吊掛作業人員須具備何種資格？',
+        opts: ['不需訓練', '接受吊掛作業人員特殊作業安全衛生教育訓練合格', '只需會打結即可', '具備汽車駕照'],
+        ans: 1,
+        exp: '從事使用起重機具之吊掛作業人員，依法須經特殊作業安全衛生教育訓練合格。'
+      },
+      {
+        id: 'w04_09', cat: 'w04',
+        q: '依職業安全衛生法規定，勞工發現有立即發生危險之虞時，得在不危及其他工作者安全情形下，採取何種作為？',
+        opts: ['繼續工作等待主管指示', '自行停止作業及退避至安全場所，並立即向直屬主管報告', '直接曠職回家', '自行拆除安全裝置'],
+        ans: 1,
+        exp: '職業安全衛生法第 18 條賦予勞工「退避權」，雇主不得因此予以解僱或不利處分。'
+      },
+      {
+        id: 'w04_10', cat: 'w04',
+        q: '固定式起重機之檢查合格證有效期限屆滿前多久，雇主應向檢查機構申請定期檢查？',
+        opts: ['屆滿前 1 個月', '屆滿後 1 個月內', '屆滿前 6 個月', '屆滿當日'],
+        ans: 0,
+        exp: '雇主應於檢查合格證有效期限屆滿前 1 個月，填具申請書向檢查機構申請定期檢查。'
+      },
+      {
+        id: 'w04_11', cat: 'w04',
+        q: '依起重升降機具安全規則，固定式起重機應於顯明易見處標示下列何項資訊？',
+        opts: ['製造商電話', '額定荷重', '操作員姓名', '購買價格'],
+        ans: 1,
+        exp: '起重機應於顯明處清楚標示「額定荷重」，提醒操作及吊掛人員切勿超載。'
+      },
+      {
+        id: 'w04_12', cat: 'w04',
+        q: '固定式起重機變更桁架、伸臂等主要結構部分時，雇主應向檢查機構申請何種檢查？',
+        opts: ['竣工檢查', '變更檢查', '定期檢查', '型式檢查'],
+        ans: 1,
+        exp: '變更主要結構部分（如桁架、伸臂、捲揚裝置等）依法須申請「變更檢查」合格後方可使用。'
+      },
+
+      // ---------------- c90006：職業安全衛生（6題） ----------------
+      {
+        id: 'c90006_01', cat: 'c90006',
+        q: '依職業安全衛生法規定，雇主對新僱勞工或在職勞工於變更工作前，應實施何種訓練？',
+        opts: ['職前體能訓練', '適於各該工作必要之一般安全衛生教育訓練', '語言訓練', '理財訓練'],
+        ans: 1,
+        exp: '雇主對新僱或變更工作之勞工，應施以必要之安全衛生教育訓練（一般至少 3 小時）。'
+      },
+      {
+        id: 'c90006_02', cat: 'c90006',
+        q: '工作場所發生職業災害，罹災人數在多少人以上（或發生死亡災害），雇主應於 8 小時內通報勞動檢查機構？',
+        opts: ['1 人以上（死亡）或 3 人以上（受傷）', '5 人以上', '10 人以上', '20 人以上'],
+        ans: 0,
+        exp: '依職安法第 37 條，發生死亡災害、罹災人數 3 人以上或罹災 1 人以上需住院治療者，須於 8 小時內通報。'
+      },
+      {
+        id: 'c90006_03', cat: 'c90006',
+        q: '下列何者為預防高處作業墜落災害最有效之工程控制措施？',
+        opts: ['張貼警語標示', '設置護欄、護蓋或安全網等防墜設施', '口頭提醒小心', '穿戴棉質手套'],
+        ans: 1,
+        exp: '工程控制（設置護欄、安全網）優於管理控制與個人防護具，能從源頭阻絕墜落風險。'
+      },
+      {
+        id: 'c90006_04', cat: 'c90006',
+        q: '勞工於噪音超過多少分貝之工作場所作業，雇主應使勞工戴用有效之耳塞、耳罩等防音防護具？',
+        opts: ['65 分貝', '75 分貝', '85 分貝', '105 分貝'],
+        ans: 2,
+        exp: '依職業安全衛生設施規則，工作日 8 小時日時量平均音壓級超過 85 分貝，應提供並使勞工佩戴防音防護具。'
+      },
+      {
+        id: 'c90006_05', cat: 'c90006',
+        q: '安全標示中，用以表示「禁止」之顏色通常為何？',
+        opts: ['綠色', '藍色', '紅色', '黃色'],
+        ans: 2,
+        exp: '安全色中：紅色代表禁止與消防、黃色代表警告、藍色代表指令、綠色代表安全與急救。'
+      },
+      {
+        id: 'c90006_06', cat: 'c90006',
+        q: '搬運重物時，為避免腰部拉傷，正確的搬運姿勢為何？',
+        opts: ['彎腰直腿迅速拉起', '屈膝蹲下、保持背部挺直，利用腿部力量站起', '單手提起並扭轉腰部', '身體遠離重物搬運'],
+        ans: 1,
+        exp: '屈膝挺背、讓重物靠近身體重心，以腿部肌力抬起可大幅降低椎間盤壓力。'
+      },
+
+      // ---------------- c90007：工作倫理與職業道德（6題） ----------------
+      {
+        id: 'c90007_01', cat: 'c90007',
+        q: '技術士證照之使用，下列何種行為符合職業道德與法規？',
+        opts: ['將證照租借給他人使用以賺取外快', '親自執業並妥善保管證照，絕不轉借他人', '偽造證照影本應徵', '將證照借給朋友應付稽查'],
+        ans: 1,
+        exp: '技術士證照專屬於本人，嚴禁租借、轉讓或偽造，違者將面臨撤銷證照及法律責任。'
+      },
+      {
+        id: 'c90007_02', cat: 'c90007',
+        q: '在職場上發現公司作業流程有潛在安全漏洞時，具備職業道德的員工應如何處理？',
+        opts: ['事不關己保持沉默', '主動向主管或職安單位反映並提出改善建議', '直接拍照上傳網路公審', '等發生意外再說'],
+        ans: 1,
+        exp: '主動反映安全隱患並協助改善，是守護同事生命安全與展現專業倫理的表現。'
+      },
+      {
+        id: 'c90007_03', cat: 'c90007',
+        q: '依營業秘密法規定，員工離職後對於原任職公司之機密技術或客戶資料，應採取何種態度？',
+        opts: ['可自由帶走賣給競爭對手', '仍負有保密義務，不得擅自洩漏或使用', '只要離職滿一天即可公開', '可分享在公開社群'],
+        ans: 1,
+        exp: '營業秘密受法律保護，員工無論在職或離職均不得非法取得、使用或洩漏。'
+      },
+      {
+        id: 'c90007_04', cat: 'c90007',
+        q: '關於職場性別平等與性騷擾防治，下列敘述何者正確？',
+        opts: ['開黃腔只是活躍氣氛不算性騷擾', '應尊重所有同仁，任何不受歡迎且具性意味之言行皆屬職場性騷擾，應予禁止', '只有女性會遇到性騷擾', '私下發生就與公司無關'],
+        ans: 1,
+        exp: '依性別平等工作法，任何性別皆可能遭受性騷擾，雇主與員工皆應共同維護友善職場環境。'
+      },
+      {
+        id: 'c90007_05', cat: 'c90007',
+        q: '承攬商為求工程進度，要求操作人員拆除起重機過負荷預防裝置以超載吊運，操作人員應如何回應？',
+        opts: ['配合業主要求超載作業', '堅決拒絕並說明法規與安全風險，絕不破壞安全裝置', '要求加薪後再超載', '偷偷拆除不被發現即可'],
+        ans: 1,
+        exp: '維護公共與作業安全高於一切利益，操作人員應堅守專業底線，拒絕違法與危險指令。'
+      },
+      {
+        id: 'c90007_06', cat: 'c90007',
+        q: '下列何者屬於職場上尊重智慧財產權的正確作法？',
+        opts: ['使用盜版軟體節省公司成本', '使用合法授權軟體，引用他人資料時註明出處', '將他人設計圖改名當作自己作品', '大量影印整本受著作權保護之書籍販售'],
+        ans: 1,
+        exp: '使用正版授權軟體與合法引用資料，是遵守著作權法與職業道德的基本要求。'
+      },
+
+      // ---------------- c90008：環境保護（6題） ----------------
+      {
+        id: 'c90008_01', cat: 'c90008',
+        q: '起重機保養更換下來的廢潤滑油（廢機油），應如何處理最符合環保法規？',
+        opts: ['直接倒入水溝', '以專用容器收集妥善貯存，並委託合格之廢棄物清除處理機構回收處理', '與一般生活垃圾混合丟棄', '倒在空地自然蒸發'],
+        ans: 1,
+        exp: '廢潤滑油屬於事業廢棄物，任意傾倒會嚴重污染土壤與地下水，必須交由合法業者回收處理。'
+      },
+      {
+        id: 'c90008_02', cat: 'c90008',
+        q: '下列何者為我國「資源回收分類」之主要目的？',
+        opts: ['增加垃圾掩埋量', '減少垃圾量並讓資源循環再利用，降低環境負荷', '提高焚化爐燃燒溫度', '單純為了美觀'],
+        ans: 1,
+        exp: '落實資源回收可減少廢棄物處理壓力，並將塑膠、金屬、紙類等再生利用。'
+      },
+      {
+        id: 'c90008_03', cat: 'c90008',
+        q: '空氣品質指標（AQI）數值越高，代表空氣品質如何？',
+        opts: ['越好', '越差，對人體健康危害越大', '與健康無關', '代表降雨機率越高'],
+        ans: 1,
+        exp: 'AQI 數值越大表示空氣污染越嚴重（如 0~50 為良好，151 以上對所有族群不健康）。'
+      },
+      {
+        id: 'c90008_04', cat: 'c90008',
+        q: '下列何者是造成地球溫室效應加劇最主要的氣體？',
+        opts: ['氧氣', '氮氣', '二氧化碳（CO2）', '氬氣'],
+        ans: 2,
+        exp: '燃燒化石燃料排放大量二氧化碳，是造成全球暖化與氣候變遷最主要的溫室氣體。'
+      },
+      {
+        id: 'c90008_05', cat: 'c90008',
+        q: '環保署（現環境部）推動之環保標章圖案為「一片綠色樹葉包裹著純淨、不受污染的地球」，其象徵意義為何？',
+        opts: ['高價、奢華、進口', '可回收、低污染、省資源', '一次性使用、方便丟棄', '高耗能、高產量'],
+        ans: 1,
+        exp: '我國環保標章代表產品具備「可回收、低污染、省資源」之環保特性。'
+      },
+      {
+        id: 'c90008_06', cat: 'c90008',
+        q: '廠區內進行戶外吊裝作業時，為降低噪音對周遭社區之影響，下列作法何者正確？',
+        opts: ['夜間深夜施工最安靜', '定期潤滑保養機具減少異音，並遵守噪音管制時段規定', '拆除消音設備', '無須理會鄰居反映'],
+        ans: 1,
+        exp: '妥善保養機具可降低機械運轉噪音，並應遵守法定施工與噪音管制規定。'
+      },
+
+      // ---------------- c90009：節能減碳（6題） ----------------
+      {
+        id: 'c90009_01', cat: 'c90009',
+        q: '下列何種作法最有助於工廠內電動起重機達到「節能減碳」之效果？',
+        opts: ['長時間空轉不關主電源', '規劃最佳吊運路徑減少無效空跑，並於非作業時段關閉主電源', '頻繁進行無意義的寸動點放', '忽略軸承潤滑增加摩擦阻力'],
+        ans: 1,
+        exp: '減少空跑、保持良好潤滑及待機斷電，能有效降低電力損耗與碳排放。'
+      },
+      {
+        id: 'c90009_02', cat: 'c90009',
+        q: '選購電器或照明設備時，能源效率分級標示為第幾級代表最省電？',
+        opts: ['第 1 級', '第 3 級', '第 5 級', '級數越大越省電'],
+        ans: 0,
+        exp: '能源效率分級 1 至 5 級中，第 1 級能源效率最高、最省電。'
+      },
+      {
+        id: 'c90009_03', cat: 'c90009',
+        q: '辦公室或廠區冷氣空調溫度設定每調高 1°C，約可節省多少空調用電？',
+        opts: ['約 1%', '約 6%', '約 25%', '完全不會省電'],
+        ans: 1,
+        exp: '冷氣設定於 26~28°C 並搭配電風扇，每調高 1°C 約可節省 6% 空調用電。'
+      },
+      {
+        id: 'c90009_04', cat: 'c90009',
+        q: '下列何種照明燈具之發光效率最高且最節能？',
+        opts: ['傳統白熾燈泡', '鹵素燈', 'LED 燈具', '水銀燈'],
+        ans: 2,
+        exp: 'LED 燈具具有發光效率高、壽命長、耗電低且不含汞等優點，為目前最節能之照明選擇。'
+      },
+      {
+        id: 'c90009_05', cat: 'c90009',
+        q: '關於台灣 2050 淨零排放目標，下列何者屬於再生能源？',
+        opts: ['燃煤發電', '太陽光電與離岸風力發電', '重油發電', '柴油發電機'],
+        ans: 1,
+        exp: '太陽光電、風力、水力、地熱等皆屬於低碳永續之再生能源。'
+      },
+      {
+        id: 'c90009_06', cat: 'c90009',
+        q: '下列何者為日常生活與職場中落實「減碳」的良好習慣？',
+        opts: ['印表機一律單面列印', '隨手關閉不必要之電源與照明、雙面列印及自備環保杯', '離開座位不關電腦螢幕', '短程距離堅持開車'],
+        ans: 1,
+        exp: '隨手關燈斷電、減少紙張與一次性用品消耗，皆能直接減少碳足跡。'
+      }
+    ];
+
+    /* ==========================================================================
+       3. 應用程式狀態與 LocalStorage 管理
+    ========================================================================== */
+    const STORAGE_KEYS = {
+      BANK: 'crane06100_bank_v1',
+      PROGRESS: 'crane06100_progress_v1',
+      SETTINGS: 'crane06100_settings_v1'
+    };
+
+    let state = {
+      tab: 'home', // 'home' | 'browse' | 'review' | 'quiz' | 'result'
+      questions: [],
+      progress: {
+        practicedIds: [], // 已練習過之題目 ID
+        wrongIds: [],     // 錯題待複習 ID
+        bookmarks: []     // 重點收藏 ID
+      },
+      settings: {
+        dark: true,
+        sound: true,
+        mockCount: 80 // 20 | 50 | 80
+      },
+      // 題庫瀏覽狀態
+      browse: {
+        cat: 'all',
+        keyword: '',
+        showAns: true
+      },
+      // 錯題/收藏分頁狀態
+      reviewTab: 'wrong', // 'wrong' | 'bookmark'
+      // 測驗進行狀態
+      quiz: null,
+      // 結果頁篩選
+      resultFilter: 'all', // 'all' | 'wrong'
+      timerId: null
+    };
+
+    // 載入資料
+    function loadState() {
+      try {
+        const savedBank = localStorage.getItem(STORAGE_KEYS.BANK);
+        if (savedBank) {
+          const parsed = JSON.parse(savedBank);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.questions = parsed;
+          } else {
+            state.questions = [...DEFAULT_QUESTIONS];
+          }
+        } else {
+          state.questions = [...DEFAULT_QUESTIONS];
+        }
+
+        const savedProg = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+        if (savedProg) {
+          const p = JSON.parse(savedProg);
+          state.progress = {
+            practicedIds: Array.isArray(p.practicedIds) ? p.practicedIds : [],
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+            bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : []
+          };
+        }
+
+        const savedSet = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSet) {
+          state.settings = { ...state.settings, ...JSON.parse(savedSet) };
+        }
+      } catch (e) {
+        state.questions = [...DEFAULT_QUESTIONS];
+      }
+      applyTheme();
+      updateHeaderIcons();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(state.progress));
+      } catch (e) {}
+      updateBottomBadge();
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    function saveBank() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(state.questions));
+      } catch (e) {}
+    }
+
+    // 嘗試自動讀取同目錄下 questions.json（若未自訂題庫且部署於伺服器時）
+    async function tryAutoFetchExternalBank() {
+      if (localStorage.getItem(STORAGE_KEYS.BANK)) return;
+      try {
+        const res = await fetch('./questions.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0 && data[0].q && Array.isArray(data[0].opts)) {
+          state.questions = data;
+          saveBank();
+          render();
+          showToast(`已自動載入外部題庫（共 ${data.length} 題）`);
+        }
+      } catch (e) {
+        // 離線或無外部檔案時靜默使用內建題庫
+      }
+    }
+
+    /* ==========================================================================
+       4. 音效系統（Web Audio API，離線零依賴）
+    ========================================================================== */
+    let audioCtx = null;
+    function playSound(type) {
+      if (!state.settings.sound) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.linearRampToValueAtTime(170, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       5. 主題、音效與 Toast 工具
+    ========================================================================== */
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.settings.dark) {
+        html.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b1120');
+      } else {
+        html.classList.remove('dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f1f5f9');
+      }
+    }
+
+    function updateHeaderIcons() {
+      document.getElementById('btn-theme').textContent = state.settings.dark ? '☀️' : '🌙';
+      document.getElementById('btn-sound').textContent = state.settings.sound ? '🔊' : '🔇';
+    }
+
+    function toggleTheme() {
+      state.settings.dark = !state.settings.dark;
+      applyTheme();
+      updateHeaderIcons();
+      saveSettings();
+      playSound('click');
+    }
+
+    function toggleSound() {
+      state.settings.sound = !state.settings.sound;
+      updateHeaderIcons();
+      saveSettings();
+      if (state.settings.sound) playSound('correct');
+      showToast(state.settings.sound ? '已開啟音效提示' : '已靜音');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // 通用確認視窗
+    let confirmCallback = null;
+    function openConfirmModal(title, msg, okText, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText || '確定';
+      confirmCallback = onOk;
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ==========================================================================
+       6. 輔助計算函式
+    ========================================================================== */
+    function getQuestionsByCat(catId) {
+      return state.questions.filter(q => q.cat === catId);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function isBookmarked(id) {
+      return state.progress.bookmarks.includes(id);
+    }
+
+    function toggleBookmark(id, silent = false) {
+      const idx = state.progress.bookmarks.indexOf(id);
+      if (idx >= 0) {
+        state.progress.bookmarks.splice(idx, 1);
+        if (!silent) showToast('已取消收藏');
+      } else {
+        state.progress.bookmarks.push(id);
+        if (!silent) showToast('已加入重點收藏');
+      }
+      saveProgress();
+      playSound('click');
+      render();
+    }
+
+    function updateBottomBadge() {
+      const badge = document.getElementById('nav-wrong-badge');
+      const count = state.progress.wrongIds.length;
+      if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ==========================================================================
+       7. 分頁切換與底部導覽列控制
+    ========================================================================== */
+    function switchTab(tab) {
+      if (state.tab === 'quiz' && tab !== 'quiz') {
+        openConfirmModal('確定離開測驗？', '目前作答尚未交卷，離開後本次測驗進度將不會保留。', '離開測驗', () => {
+          stopTimer();
+          state.quiz = null;
+          state.tab = tab;
+          render();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        });
+        return;
+      }
+      stopTimer();
+      state.tab = tab;
+      playSound('click');
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function updateNavVisibility() {
+      const bottomNav = document.getElementById('bottom-nav');
+      const main = document.getElementById('app-main');
+      const isQuiz = state.tab === 'quiz';
+
+      if (isQuiz) {
+        bottomNav.classList.add('hidden');
+        main.classList.remove('main-content-pad');
+        main.classList.add('quiz-content-pad');
+      } else {
+        bottomNav.classList.remove('hidden');
+        main.classList.add('main-content-pad');
+        main.classList.remove('quiz-content-pad');
+      }
+
+      ['home', 'browse', 'review'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        const active = (state.tab === t) || (state.tab === 'result' && t === 'home');
+        btn.className = `tap-scale relative flex flex-col items-center justify-center py-1.5 rounded-xl ${
+          active ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'
+        }`;
+      });
+      updateBottomBadge();
+    }
+
+    /* ==========================================================================
+       8. 啟動各種測驗模式
+    ========================================================================== */
+    function startSequentialPractice(catId) {
+      let list = [];
+      let title = '';
+      if (catId === 'all_pro') {
+        PRO_KEYS.forEach(k => list.push(...getQuestionsByCat(k)));
+        title = '全部工作項目循序練習';
+      } else {
+        list = getQuestionsByCat(catId);
+        title = `${CATEGORIES[catId].code} 順序練習`;
+      }
+      if (list.length === 0) {
+        showToast('此分類目前尚無題目');
+        return;
+      }
+      initQuiz({
+        mode: 'practice',
+        title,
+        questions: list,
+        timeLimitSec: 0
+      });
+    }
+
+    function startSingleSubjectQuiz(catId) {
+      const pool = getQuestionsByCat(catId);
+      if (pool.length === 0) {
+        showToast('此科目目前尚無題目');
+        return;
+      }
+      const picked = shuffle(pool).slice(0, 20);
+      initQuiz({
+        mode: 'single20',
+        title: `${CATEGORIES[catId].name}（隨機${picked.length}題）`,
+        questions: picked,
+        timeLimitSec: 0
+      });
+    }
+
+    function setMockCount(n) {
+      state.settings.mockCount = n;
+      saveSettings();
+      playSound('click');
+      render();
+    }
+
+    function startMockExam() {
+      const targetTotal = state.settings.mockCount || 80;
+      const proPool = shuffle(state.questions.filter(q => PRO_KEYS.includes(q.cat)));
+      const commonPool = shuffle(state.questions.filter(q => COMMON_KEYS.includes(q.cat)));
+
+      // 依正式檢定規格：專業 80%（64題）+ 共同 20%（16題）
+      let proTarget = Math.round(targetTotal * 0.8);
+      let commonTarget = targetTotal - proTarget;
+
+      let pickedPro = proPool.slice(0, proTarget);
+      let pickedCommon = commonPool.slice(0, commonTarget);
+
+      // 若任一池不足，由另一池補足
+      if (pickedPro.length < proTarget) {
+        const lack = proTarget - pickedPro.length;
+        pickedCommon = commonPool.slice(0, commonTarget + lack);
+      } else if (pickedCommon.length < commonTarget) {
+        const lack = commonTarget - pickedCommon.length;
+        pickedPro = proPool.slice(0, proTarget + lack);
+      }
+
+      const combined = shuffle([...pickedPro, ...pickedCommon]);
+      if (combined.length === 0) {
+        showToast('題庫為空，請先匯入題目');
+        return;
+      }
+
+      initQuiz({
+        mode: 'mock',
+        title: `隨機模擬測驗（${combined.length}題）`,
+        questions: combined,
+        timeLimitSec: 100 * 60 // 100 分鐘
+      });
+    }
+
+    function startWrongReviewQuiz() {
+      const list = state.questions.filter(q => state.progress.wrongIds.includes(q.id));
+      if (list.length === 0) {
+        showToast('目前沒有錯題待複習');
+        return;
+      }
+      initQuiz({
+        mode: 'practice',
+        title: `錯題重練（共 ${list.length} 題）`,
+        questions: shuffle(list),
+        timeLimitSec: 0
+      });
+    }
+
+    function initQuiz({ mode, title, questions, timeLimitSec }) {
+      stopTimer();
+      const total = questions.length;
+      const pointsPerQ = 100 / total;
+      state.quiz = {
+        mode, // 'practice' | 'single20' | 'mock'
+        title,
+        questions,
+        answers: new Array(total).fill(null),
+        currentIndex: 0,
+        pointsPerQ,
+        score: 100, // 順序/單科採滿分100答錯扣分制；模擬考交卷結算
+        lastDeduction: null,
+        timeLeft: timeLimitSec,
+        elapsed: 0
+      };
+      state.tab = 'quiz';
+      playSound('click');
+
+      state.timerId = setInterval(() => {
+        if (!state.quiz) return;
+        if (state.quiz.mode === 'mock') {
+          state.quiz.timeLeft--;
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatTime(Math.max(0, state.quiz.timeLeft));
+          if (state.quiz.timeLeft <= 0) {
+            finishQuiz(true);
+          }
+        } else {
+          state.quiz.elapsed++;
+          const el = document.getElementById('quiz-timer');
+          if (el) el.textContent = formatTime(state.quiz.elapsed);
+        }
+      }, 1000);
+
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    /* ==========================================================================
+       9. 作答邏輯與交卷結算
+    ========================================================================== */
+    function selectOption(optIdx) {
+      const qz = state.quiz;
+      if (!qz) return;
+      const idx = qz.currentIndex;
+      const qObj = qz.questions[idx];
+
+      // 順序練習 & 單科20題：作答後即鎖定不可修改
+      if (qz.mode !== 'mock' && qz.answers[idx] !== null) return;
+
+      qz.answers[idx] = optIdx;
+
+      // 記錄已練習
+      if (!state.progress.practicedIds.includes(qObj.id)) {
+        state.progress.practicedIds.push(qObj.id);
+      }
+
+      if (qz.mode !== 'mock') {
+        const isCorrect = optIdx === qObj.ans;
+        if (isCorrect) {
+          qz.lastDeduction = null;
+          playSound('correct');
+          // 若答對則從錯題本移除
+          const wIdx = state.progress.wrongIds.indexOf(qObj.id);
+          if (wIdx >= 0) state.progress.wrongIds.splice(wIdx, 1);
+        } else {
+          const deduct = qz.pointsPerQ;
+          qz.score = Math.max(0, +(qz.score - deduct).toFixed(2));
+          qz.lastDeduction = `-${Number.isInteger(deduct) ? deduct : deduct.toFixed(2)}`;
+          playSound('wrong');
+          if (!state.progress.wrongIds.includes(qObj.id)) {
+            state.progress.wrongIds.push(qObj.id);
+          }
+        }
+        saveProgress();
+      } else {
+        playSound('click');
+        saveProgress();
+      }
+
+      render();
+    }
+
+    function goQuestion(idx) {
+      if (!state.quiz) return;
+      if (idx < 0 || idx >= state.quiz.questions.length) return;
+      state.quiz.currentIndex = idx;
+      state.quiz.lastDeduction = null;
+      closeJumpModal();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmFinishQuiz() {
+      const qz = state.quiz;
+      if (!qz) return;
+      const unanswered = qz.answers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `尚有 ${unanswered} 題未作答，未作答題目將不計分（視同答錯）。確定要現在交卷嗎？`
+        : '所有題目皆已作答完成，確定要交卷並結算成績嗎？';
+      openConfirmModal('確認交卷', msg, '確定交卷', () => finishQuiz(false));
+    }
+
+    function finishQuiz(autoTimeout) {
+      const qz = state.quiz;
+      if (!qz) return;
+      stopTimer();
+
+      let correctCount = 0;
+      let proCorrect = 0, proTotal = 0;
+      let commonCorrect = 0, commonTotal = 0;
+
+      qz.questions.forEach((qObj, i) => {
+        const userAns = qz.answers[i];
+        const isCorrect = userAns === qObj.ans;
+        const isPro = PRO_KEYS.includes(qObj.cat);
+
+        if (isPro) proTotal++;
+        else commonTotal++;
+
+        if (isCorrect) {
+          correctCount++;
+          if (isPro) proCorrect++;
+          else commonCorrect++;
+          const wIdx = state.progress.wrongIds.indexOf(qObj.id);
+          if (wIdx >= 0) state.progress.wrongIds.splice(wIdx, 1);
+        } else {
+          if (!state.progress.wrongIds.includes(qObj.id)) {
+            state.progress.wrongIds.push(qObj.id);
+          }
+        }
+      });
+
+      saveProgress();
+
+      const total = qz.questions.length;
+      const finalScore = +(correctCount * qz.pointsPerQ).toFixed(2);
+      const proScore = +(proCorrect * qz.pointsPerQ).toFixed(2);
+      const commonScore = +(commonCorrect * qz.pointsPerQ).toFixed(2);
+
+      qz.result = {
+        finalScore,
+        passed: finalScore >= 60,
+        correctCount,
+        wrongCount: total - correctCount,
+        proCorrect,
+        proTotal,
+        proScore,
+        commonCorrect,
+        commonTotal,
+        commonScore,
+        autoTimeout
+      };
+
+      state.resultFilter = 'all';
+      state.tab = 'result';
+      playSound(finalScore >= 60 ? 'correct' : 'wrong');
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    /* ==========================================================================
+       10. 跳題選單彈窗
+    ========================================================================== */
+    function openJumpModal() {
+      const qz = state.quiz;
+      if (!qz) return;
+      const grid = document.getElementById('jump-grid');
+      grid.innerHTML = qz.questions.map((qObj, i) => {
+        const ans = qz.answers[i];
+        const isCur = i === qz.currentIndex;
+        const bm = isBookmarked(qObj.id);
+        let bg = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+
+        if (ans !== null) {
+          if (qz.mode === 'mock') {
+            bg = 'bg-emerald-500 text-white';
+          } else {
+            bg = ans === qObj.ans ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white';
+          }
+        }
+
+        return `
+          <button onclick="goQuestion(${i})" class="tap-scale relative h-10 rounded-xl font-bold text-xs flex items-center justify-center ${bg} ${isCur ? 'ring-2 ring-blue-400 ring-offset-2 ring-offset-white dark:ring-offset-darkcard' : ''} ${bm ? 'border-2 border-amber-400' : ''}">
+            ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('jump-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeJumpModal() {
+      const modal = document.getElementById('jump-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ==========================================================================
+       11. 管理後台功能（匯入 / 匯出 / 恢復預設）
+    ========================================================================== */
+    function openAdminModal() {
+      const total = state.questions.length;
+      document.getElementById('admin-total-count').textContent = `共 ${total} 題`;
+
+      const statsHtml = Object.values(CATEGORIES).map(cat => {
+        const cnt = getQuestionsByCat(cat.id).length;
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder">
+            <span class="truncate text-slate-600 dark:text-slate-300">${cat.name}</span>
+            <span class="font-bold text-amber-600 dark:text-amber-400 ml-2">${cnt}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('admin-stats-grid').innerHTML = statsHtml;
+
+      const modal = document.getElementById('admin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function validateAndImportBank(jsonText) {
+      try {
+        const data = JSON.parse(jsonText);
+        if (!Array.isArray(data) || data.length === 0) {
+          showToast('匯入失敗：JSON 必須為非空陣列');
+          return;
+        }
+        const valid = data.filter(item =>
+          item && typeof item.q === 'string' &&
+          Array.isArray(item.opts) && item.opts.length === 4 &&
+          typeof item.ans === 'number' && item.ans >= 0 && item.ans <= 3 &&
+          CATEGORIES[item.cat]
+        ).map((item, idx) => ({
+          id: item.id || `${item.cat}_imp_${idx}`,
+          cat: item.cat,
+          q: item.q,
+          opts: item.opts,
+          ans: item.ans,
+          exp: item.exp || '暫無解析。'
+        }));
+
+        if (valid.length === 0) {
+          showToast('匯入失敗：格式不符合題庫規範');
+          return;
+        }
+
+        state.questions = valid;
+        saveBank();
+        openAdminModal();
+        render();
+        showToast(`成功匯入 ${valid.length} 題！`);
+      } catch (e) {
+        showToast('JSON 解析錯誤，請檢查語法');
+      }
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => validateAndImportBank(ev.target.result);
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    function importFromTextarea() {
+      const val = document.getElementById('json-paste-input').value.trim();
+      if (!val) {
+        showToast('請先貼上 JSON 內容');
+        return;
+      }
+      validateAndImportBank(val);
+    }
+
+    function downloadJsonTemplate() {
+      const sample = state.questions.slice(0, 8);
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '06100_questions_template.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 JSON 題庫範本');
+    }
+
+    function confirmRestoreDefaultBank() {
+      openConfirmModal('恢復預設內建題庫', '確定要清除已匯入的自訂題庫，並恢復為內建 80 題精選考題嗎？', '恢復預設', () => {
+        localStorage.removeItem(STORAGE_KEYS.BANK);
+        state.questions = [...DEFAULT_QUESTIONS];
+        openAdminModal();
+        render();
+        showToast('已恢復預設內建題庫');
+      });
+    }
+
+    function confirmResetAllProgress() {
+      openConfirmModal('重設所有作答紀錄', '此操作將清除您的「已練習題數」、「錯題待複習」與「重點收藏題」，且無法復原。確定要重設嗎？', '確定重設', () => {
+        state.progress = { practicedIds: [], wrongIds: [], bookmarks: [] };
+        saveProgress();
+        render();
+        showToast('已重設所有作答紀錄');
+      });
+    }
+
+    /* ==========================================================================
+       12. 畫面渲染：首頁 / 題庫瀏覽 / 錯題收藏 / 測驗進行 / 測驗結果
+    ========================================================================== */
+    function render() {
+      updateNavVisibility();
+      const main = document.getElementById('app-main');
+
+      if (state.tab === 'home') main.innerHTML = renderHome();
+      else if (state.tab === 'browse') main.innerHTML = renderBrowse();
+      else if (state.tab === 'review') main.innerHTML = renderReview();
+      else if (state.tab === 'quiz') main.innerHTML = renderQuiz();
+      else if (state.tab === 'result') main.innerHTML = renderResult();
+    }
+
+    // ---------------- 首頁渲染 ----------------
+    function renderHome() {
+      const totalQ = state.questions.length;
+      const practiced = state.progress.practicedIds.filter(id => state.questions.some(q => q.id === id)).length;
+      const wrongCount = state.progress.wrongIds.filter(id => state.questions.some(q => q.id === id)).length;
+      const bmCount = state.progress.bookmarks.filter(id => state.questions.some(q => q.id === id)).length;
+      const pct = totalQ > 0 ? Math.round((practiced / totalQ) * 100) : 0;
+
+      const totalPro = state.questions.filter(q => PRO_KEYS.includes(q.cat)).length;
+
+      return `
+        <div class="space-y-5">
+          <!-- 1. 學習進度總覽卡片 -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
+                <span>📊</span>
+                <span>學習進度總覽</span>
+              </div>
+              <span class="text-sm font-extrabold text-amber-500">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-4">
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200/80 dark:border-darkborder p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">${practiced} / ${totalQ}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">已練習題數</div>
+              </div>
+              <div onclick="state.reviewTab='wrong'; switchTab('review')" class="tap-scale cursor-pointer rounded-xl bg-red-500/5 dark:bg-red-500/10 border border-red-500/20 p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-red-500">${wrongCount}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">錯題待複習</div>
+              </div>
+              <div onclick="state.reviewTab='bookmark'; switchTab('review')" class="tap-scale cursor-pointer rounded-xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 p-3 text-center">
+                <div class="text-base sm:text-lg font-extrabold text-amber-500">${bmCount}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">重點收藏題</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. 功能 1：依工作項目順序練習 -->
+          <section class="bg-white dark:bg-darkcard border-2 border-amber-500/60 rounded-2xl p-4 sm:p-5 shadow-md shadow-amber-500/5 space-y-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-xs">功能 1</span>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">依工作項目順序練習</h2>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              支援隨時跳題；作答後即鎖定不可修改，答錯立即顯示正解且分數照扣，交卷後統一結算總分。
+            </p>
+            <div class="space-y-2.5">
+              ${PRO_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <button onclick="startSequentialPractice('${k}')" class="tap-scale w-full text-left rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-darkbg/70 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-darkborder p-3.5 transition">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-bold text-amber-600 dark:text-amber-400">${c.code}</span>
+                      <span class="text-slate-500 dark:text-slate-400">收錄 ${cnt} / 公告 ${c.official} 題</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">${c.name} →</div>
+                  </button>
+                `;
+              }).join('')}
+
+              <button onclick="startSequentialPractice('all_pro')" class="tap-scale w-full text-left rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 p-4 shadow-lg shadow-amber-500/20">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span>全部工作項目循序</span>
+                  <span class="px-2 py-0.5 rounded-md bg-black/15">共 ${totalPro} 題</span>
+                </div>
+                <div class="text-sm sm:text-base font-extrabold">01→02→03→04 循序總練習 →</div>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. 功能 2：隨機模擬測驗（正式檢定規格） -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs">功能 2</span>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">隨機模擬測驗（正式檢定規格）</h2>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              隨機抽出 <strong class="text-slate-900 dark:text-white">80 題</strong>（專業 64 題 + 共同 16 題）• 限時 <strong class="text-amber-500">100 分鐘</strong> • <strong class="text-emerald-500">60 分及格</strong>，交卷後自動計分並檢視錯題詳解。
+            </p>
+            <!-- 可選抽題數切換 -->
+            <div class="grid grid-cols-3 gap-2">
+              ${[
+                { n: 20, label: '20 題快速' },
+                { n: 50, label: '50 題進階' },
+                { n: 80, label: '80 題正式規格' }
+              ].map(opt => {
+                const active = state.settings.mockCount === opt.n;
+                return `
+                  <button onclick="setMockCount(${opt.n})" class="tap-scale py-2 px-2 rounded-xl text-xs font-bold border ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                      : 'bg-slate-50 dark:bg-darkbg/60 border-slate-200 dark:border-darkborder text-slate-600 dark:text-slate-400'
+                  }">
+                    ${opt.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button onclick="startMockExam()" class="tap-scale w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20">
+              開始模擬考 →
+            </button>
+          </section>
+
+          <!-- 4. 主要科目：06100 固定式起重機操作單一級 -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>🏗️</span>
+                <span>主要科目：06100 固定式起重機操作單一級</span>
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">隨機 20 題（每題 5 分）</span>
+            </div>
+            <div class="space-y-2.5">
+              ${PRO_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[11px] font-bold">${c.group}</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">收錄 ${cnt} / 公告 ${c.official} 題</span>
+                      </div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${c.code}：${c.name}</div>
+                    </div>
+                    <button onclick="startSingleSubjectQuiz('${k}')" class="tap-scale shrink-0 px-3.5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm">
+                      測驗20題 →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- 5. 共同科目：不分級學科題庫 -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span>📚</span>
+                <span>共同科目：不分級學科題庫</span>
+              </h2>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">90006 ~ 90009</span>
+            </div>
+            <div class="space-y-2.5">
+              ${COMMON_KEYS.map(k => {
+                const c = CATEGORIES[k];
+                const cnt = getQuestionsByCat(k).length;
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold">${c.code}</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">收錄 ${cnt} / ${c.official} 題</span>
+                      </div>
+                      <div class="text-sm font-bold text-slate-900 dark:text-white truncate">${c.name}</div>
+                    </div>
+                    <button onclick="startSingleSubjectQuiz('${k}')" class="tap-scale shrink-0 px-3.5 py-2 rounded-full bg-slate-800 hover:bg-slate-700 dark:bg-slate-800/90 dark:hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold">
+                      測驗20題 →
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- 6. 學習紀錄管理卡片 -->
+          <section class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-white">
+              <span>⚙️</span>
+              <span>學習紀錄管理</span>
+            </div>
+            <button onclick="confirmResetAllProgress()" class="tap-scale w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-red-400 font-bold text-xs flex items-center justify-center gap-2">
+              <span>🗑️</span>
+              <span>重設所有作答紀錄</span>
+            </button>
+          </section>
+
+          <!-- 7. 首頁底部說明區塊（僅首頁顯示） -->
+          <footer class="pt-4 pb-2 px-2 text-center space-y-2 border-t border-slate-200 dark:border-darkborder/80">
+            <div class="text-sm font-bold text-slate-900 dark:text-white">
+              06100 固定式起重機操作單一級 學科測驗工作台
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-400">
+              題庫更新或錯誤回報：<a href="mailto:joypark.s530@gmail.com" class="text-amber-600 dark:text-amber-400 hover:underline font-medium">joypark.s530@gmail.com</a>
+            </div>
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              ※ 本工具為非官方離線練習程式，資料彙整自網路資訊，僅供學習參考、不做任何營利使用；試題範圍、法規異動與評分標準，請以勞動部勞動力發展署技能檢定中心最新公告為準。
+            </p>
+          </footer>
+        </div>
+      `;
+    }
+
+    // ---------------- 題庫瀏覽渲染 ----------------
+    function renderBrowse() {
+      const kw = state.browse.keyword.trim().toLowerCase();
+      const filtered = state.questions.filter(q => {
+        const catOk = state.browse.cat === 'all' || q.cat === state.browse.cat;
+        const kwOk = !kw || q.q.toLowerCase().includes(kw) || q.opts.some(o => o.toLowerCase().includes(kw)) || (q.exp && q.exp.toLowerCase().includes(kw));
+        return catOk && kwOk;
+      });
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">📖 題庫瀏覽（${filtered.length} 題）</h2>
+              <button onclick="state.browse.showAns=!state.browse.showAns; render()" class="tap-scale px-3 py-1.5 rounded-lg text-xs font-bold ${
+                state.browse.showAns ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+              }">
+                ${state.browse.showAns ? '👁️ 顯示正解' : '🙈 隱藏正解'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <select onchange="state.browse.cat=this.value; render()" class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-200 dark:border-darkborder px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="all" ${state.browse.cat === 'all' ? 'selected' : ''}>全部科目（${state.questions.length} 題）</option>
+                ${Object.values(CATEGORIES).map(c => `
+                  <option value="${c.id}" ${state.browse.cat === c.id ? 'selected' : ''}>${c.code}：${c.name}（${getQuestionsByCat(c.id).length}）</option>
+                `).join('')}
+              </select>
+              <input type="text" value="${escapeHtml(state.browse.keyword)}" oninput="state.browse.keyword=this.value; render()" placeholder="🔍 搜尋題目關鍵字（如：鋼索、夾角、3公噸）..." class="w-full rounded-xl bg-slate-50 dark:bg-darkbg border border-slate-200 dark:border-darkborder px-3 py-2.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.length === 0 ? `
+              <div class="text-center py-12 text-sm text-slate-500 dark:text-slate-400">找不到符合條件的題目</div>
+            ` : filtered.map((q, idx) => {
+              const cat = CATEGORIES[q.cat];
+              const bm = isBookmarked(q.id);
+              return `
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                      ${cat.code} • ${cat.name}
+                    </span>
+                    <button onclick="toggleBookmark('${q.id}')" class="tap-scale text-lg leading-none" title="收藏此題">
+                      ${bm ? '⭐' : '☆'}
+                    </button>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                    ${idx + 1}. ${escapeHtml(q.q)}
+                  </div>
+                  <div class="space-y-1.5">
+                    ${q.opts.map((opt, oi) => {
+                      const isAns = state.browse.showAns && oi === q.ans;
+                      return `
+                        <div class="px-3 py-2 rounded-xl text-xs border ${
+                          isAns
+                            ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 font-bold'
+                            : 'bg-slate-50 dark:bg-darkbg/50 border-slate-200/70 dark:border-darkborder text-slate-700 dark:text-slate-300'
+                        }">
+                          ${OPT_LABELS[oi]} ${escapeHtml(opt)} ${isAns ? '✓' : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${state.browse.showAns && q.exp ? `
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(q.exp)}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 錯題 / 收藏渲染 ----------------
+    function renderReview() {
+      const wrongList = state.questions.filter(q => state.progress.wrongIds.includes(q.id));
+      const bmList = state.questions.filter(q => state.progress.bookmarks.includes(q.id));
+      const activeList = state.reviewTab === 'wrong' ? wrongList : bmList;
+
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-1.5 rounded-2xl">
+            <button onclick="state.reviewTab='wrong'; render()" class="tap-scale py-2.5 rounded-xl text-xs font-extrabold ${
+              state.reviewTab === 'wrong' ? 'bg-red-500 text-white shadow' : 'text-slate-600 dark:text-slate-400'
+            }">
+              錯題待複習（${wrongList.length}）
+            </button>
+            <button onclick="state.reviewTab='bookmark'; render()" class="tap-scale py-2.5 rounded-xl text-xs font-extrabold ${
+              state.reviewTab === 'bookmark' ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-600 dark:text-slate-400'
+            }">
+              重點收藏題（${bmList.length}）
+            </button>
+          </div>
+
+          ${state.reviewTab === 'wrong' && wrongList.length > 0 ? `
+            <button onclick="startWrongReviewQuiz()" class="tap-scale w-full py-3.5 rounded-xl bg-gradient-to-r from-red-500 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-red-500/20">
+              🔥 開始錯題重練（共 ${wrongList.length} 題）→
+            </button>
+          ` : ''}
+
+          ${activeList.length === 0 ? `
+            <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-10 text-center space-y-2">
+              <div class="text-3xl">${state.reviewTab === 'wrong' ? '🎉' : '⭐'}</div>
+              <div class="text-sm font-bold text-slate-700 dark:text-slate-200">
+                ${state.reviewTab === 'wrong' ? '太棒了！目前沒有錯題待複習' : '目前尚未收藏任何重點題目'}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">
+                ${state.reviewTab === 'wrong' ? '測驗中答錯的題目會自動收錄於此處' : '在測驗或題庫瀏覽中點擊星星即可加入收藏'}
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${activeList.map((q, idx) => {
+                const cat = CATEGORIES[q.cat];
+                return `
+                  <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                        ${cat.code} • ${cat.name}
+                      </span>
+                      <button onclick="${state.reviewTab === 'wrong' ? `removeWrong('${q.id}')` : `toggleBookmark('${q.id}')`}" class="tap-scale px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-300">
+                        移除
+                      </button>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                      ${idx + 1}. ${escapeHtml(q.q)}
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      正解：${OPT_LABELS[q.ans]} ${escapeHtml(q.opts[q.ans])}
+                    </div>
+                    ${q.exp ? `
+                      <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(q.exp)}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function removeWrong(id) {
+      const idx = state.progress.wrongIds.indexOf(id);
+      if (idx >= 0) {
+        state.progress.wrongIds.splice(idx, 1);
+        saveProgress();
+        render();
+        showToast('已從錯題本移除');
+      }
+    }
+
+    // ---------------- 測驗進行畫面渲染 ----------------
+    function renderQuiz() {
+      const qz = state.quiz;
+      if (!qz) return '';
+      const idx = qz.currentIndex;
+      const total = qz.questions.length;
+      const qObj = qz.questions[idx];
+      const cat = CATEGORIES[qObj.cat];
+      const userAns = qz.answers[idx];
+      const isMock = qz.mode === 'mock';
+      const locked = !isMock && userAns !== null;
+      const bm = isBookmarked(qObj.id);
+
+      return `
+        <div class="space-y-4">
+          <!-- 測驗狀態列 -->
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="switchTab('home')" class="tap-scale px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200">
+                ← 返回
+              </button>
+              <div class="text-xs font-extrabold text-slate-800 dark:text-white truncate">${escapeHtml(qz.title)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-darkbg text-xs font-mono font-bold ${isMock && qz.timeLeft < 300 ? 'text-red-500' : 'text-amber-500'}">
+                  ⏱️ <span id="quiz-timer">${formatTime(isMock ? qz.timeLeft : qz.elapsed)}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-darkborder">
+              <span class="font-bold text-slate-600 dark:text-slate-300">
+                第 <strong class="text-amber-500 text-sm">${idx + 1}</strong> / ${total} 題
+              </span>
+              <div class="flex items-center gap-2">
+                ${!isMock ? `
+                  <span class="relative font-extrabold text-slate-800 dark:text-white">
+                    目前分數：<span class="${qz.score >= 60 ? 'text-emerald-500' : 'text-red-500'}">${qz.score}</span>
+                    ${qz.lastDeduction ? `<span class="animate-deduct ml-1 text-red-500 font-extrabold">${qz.lastDeduction}</span>` : ''}
+                  </span>
+                ` : `
+                  <span class="text-slate-500 dark:text-slate-400">已作答 ${qz.answers.filter(a => a !== null).length} / ${total}</span>
+                `}
+                <button onclick="openJumpModal()" class="tap-scale px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">
+                  跳題選單
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 題目卡片 -->
+          <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${cat.type === 'pro' ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'}">
+                ${cat.code} • ${cat.name}
+              </span>
+              <button onclick="toggleBookmark('${qObj.id}')" class="tap-scale px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold ${bm ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'}">
+                ${bm ? '⭐ 已收藏' : '☆ 收藏'}
+              </button>
+            </div>
+
+            <div class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+              ${escapeHtml(qObj.q)}
+            </div>
+
+            <!-- 4 個選項 -->
+            <div class="space-y-2.5">
+              ${qObj.opts.map((opt, oi) => {
+                let cls = 'bg-slate-50 hover:bg-slate-100 dark:bg-darkbg/60 dark:hover:bg-slate-800 border-slate-200 dark:border-darkborder text-slate-800 dark:text-slate-200';
+                let mark = '';
+
+                if (isMock) {
+                  if (userAns === oi) {
+                    cls = 'bg-amber-500/15 border-amber-500 text-amber-700 dark:text-amber-300 font-bold';
+                    mark = '●';
+                  }
+                } else if (locked) {
+                  if (oi === qObj.ans) {
+                    cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold';
+                    mark = '✓';
+                  } else if (oi === userAns && userAns !== qObj.ans) {
+                    cls = 'bg-red-500/15 border-red-500 text-red-600 dark:text-red-400 font-bold';
+                    mark = '✕';
+                  } else {
+                    cls = 'bg-slate-50/50 dark:bg-darkbg/30 border-slate-200/50 dark:border-darkborder/50 text-slate-400 dark:text-slate-500';
+                  }
+                }
+
+                return `
+                  <button onclick="selectOption(${oi})" ${locked ? 'disabled' : ''} class="tap-scale w-full text-left p-3.5 rounded-xl border-2 transition flex items-start justify-between gap-3 ${cls}">
+                    <span class="text-sm leading-relaxed">
+                      <span class="font-extrabold mr-1.5">${OPT_LABELS[oi]}</span>${escapeHtml(opt)}
+                    </span>
+                    ${mark ? `<span class="shrink-0 font-extrabold text-sm">${mark}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 順序/單科模式即時回饋解析 -->
+            ${locked ? `
+              <div class="p-3.5 rounded-xl border ${
+                userAns === qObj.ans
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300'
+              } space-y-1.5">
+                <div class="text-xs font-extrabold">
+                  ${userAns === qObj.ans ? '✅ 答對了！' : `❌ 答錯了！正確答案為 ${OPT_LABELS[qObj.ans]}（已自動加入錯題本）`}
+                </div>
+                <div class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <strong>解析：</strong>${escapeHtml(qObj.exp || '暫無解析。')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 底部操作列（固定） -->
+          <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder safe-bottom-bar pt-2.5 px-3.5">
+            <div class="max-w-2xl mx-auto grid grid-cols-3 gap-2.5">
+              <button onclick="goQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''} class="tap-scale py-3 rounded-xl font-bold text-xs border border-slate-200 dark:border-darkborder ${
+                idx === 0 ? 'opacity-40 bg-slate-100 dark:bg-slate-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white'
+              }">
+                ← 上一題
+              </button>
+              <button onclick="confirmFinishQuiz()" class="tap-scale py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">
+                交卷結算
+              </button>
+              <button onclick="goQuestion(${idx + 1})" ${idx === total - 1 ? 'disabled' : ''} class="tap-scale py-3 rounded-xl font-bold text-xs ${
+                idx === total - 1 ? 'opacity-40 bg-slate-100 dark:bg-slate-800' : 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold'
+              }">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- 測驗結果頁渲染 ----------------
+    function renderResult() {
+      const qz = state.quiz;
+      if (!qz || !qz.result) return '';
+      const r = qz.result;
+
+      const list = qz.questions.map((qObj, i) => ({
+        qObj,
+        i,
+        userAns: qz.answers[i],
+        isCorrect: qz.answers[i] === qObj.ans
+      })).filter(item => state.resultFilter === 'all' || !item.isCorrect);
+
+      return `
+        <div class="space-y-4">
+          <!-- 成績總覽卡 -->
+          <div class="bg-white dark:bg-darkcard border-2 ${r.passed ? 'border-emerald-500/60' : 'border-red-500/60'} rounded-2xl p-5 text-center space-y-4 shadow-md">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${
+              r.passed ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/15 text-red-600 dark:text-red-400'
+            }">
+              ${r.passed ? '🎉 恭喜及格（達 60 分標準）' : '💪 尚未及格（未達 60 分）'}
+            </div>
+            ${r.autoTimeout ? `<div class="text-xs text-red-500 font-bold">⏰ 測驗時間已到，系統已自動交卷</div>` : ''}
+
+            <div>
+              <div class="text-5xl font-black ${r.passed ? 'text-emerald-500' : 'text-red-500'}">${r.finalScore}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">總分（滿分 100 分）</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-emerald-500 text-base">${r.correctCount}</div>
+                <div class="text-slate-500 dark:text-slate-400">答對題數</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-red-500 text-base">${r.wrongCount}</div>
+                <div class="text-slate-500 dark:text-slate-400">答錯/未答</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-amber-500 text-base">${r.proScore}</div>
+                <div class="text-slate-500 dark:text-slate-400">專業(${r.proCorrect}/${r.proTotal})</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-darkbg/70 border border-slate-200 dark:border-darkborder">
+                <div class="font-extrabold text-sky-500 text-base">${r.commonScore}</div>
+                <div class="text-slate-500 dark:text-slate-400">共同(${r.commonCorrect}/${r.commonTotal})</div>
+              </div>
+            </div>
+
+            <button onclick="state.quiz=null; switchTab('home')" class="tap-scale w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+              返回測驗首頁
+            </button>
+          </div>
+
+          <!-- 詳解篩選切換 -->
+          <div class="grid grid-cols-2 gap-2 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-1.5 rounded-2xl">
+            <button onclick="state.resultFilter='all'; render()" class="tap-scale py-2 rounded-xl text-xs font-extrabold ${
+              state.resultFilter === 'all' ? 'bg-amber-500 text-slate-950' : 'text-slate-600 dark:text-slate-400'
+            }">
+              全部題目（${qz.questions.length}）
+            </button>
+            <button onclick="state.resultFilter='wrong'; render()" class="tap-scale py-2 rounded-xl text-xs font-extrabold ${
+              state.resultFilter === 'wrong' ? 'bg-red-500 text-white' : 'text-slate-600 dark:text-slate-400'
+            }">
+              僅看錯題詳解（${r.wrongCount}）
+            </button>
+          </div>
+
+          <!-- 題目詳解列表 -->
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-8 text-center text-sm font-bold text-emerald-500">
+                🎉 完美全對！沒有錯題
+              </div>
+            ` : list.map(({ qObj, i, userAns, isCorrect }) => {
+              const cat = CATEGORIES[qObj.cat];
+              return `
+                <div class="bg-white dark:bg-darkcard border ${isCorrect ? 'border-emerald-500/30' : 'border-red-500/40'} rounded-2xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-500 dark:text-slate-400">第 ${i + 1} 題 • ${cat.name}</span>
+                    <span class="font-extrabold ${isCorrect ? 'text-emerald-500' : 'text-red-500'}">
+                      ${isCorrect ? '✓ 答對' : (userAns === null ? '✕ 未作答' : '✕ 答錯')}
+                    </span>
+                  </div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(qObj.q)}</div>
+                  <div class="text-xs space-y-1">
+                    ${!isCorrect && userAns !== null ? `<div class="text-red-500 font-bold">您的答案：${OPT_LABELS[userAns]} ${escapeHtml(qObj.opts[userAns])}</div>` : ''}
+                    <div class="text-emerald-600 dark:text-emerald-400 font-bold">正確答案：${OPT_LABELS[qObj.ans]} ${escapeHtml(qObj.opts[qObj.ans])}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-darkbg/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <strong class="text-amber-600 dark:text-amber-400">解析：</strong>${escapeHtml(qObj.exp || '暫無解析。')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       13. 初始化啟動
+    ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      render();
+      tryAutoFetchExternalBank();
+    });
+  </script>
+</body>
+</html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
